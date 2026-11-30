@@ -227,6 +227,30 @@
                 </div>
                 <p id="stock-list-message" role="status">Sign in to load your stock.</p>
                 <div class="flexdiv" id="stock-list"></div>
+                <div class="stock-history-panel">
+                    <button id="stock-history-toggle" type="button" aria-expanded="false">
+                        view stock movement history
+                    </button>
+                    <div id="stock-history" hidden>
+                        <p id="stock-history-message" role="status" aria-live="polite"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>date</th>
+                                        <th>product</th>
+                                        <th>movement</th>
+                                        <th>change (kg)</th>
+                                        <th>before (kg)</th>
+                                        <th>after (kg)</th>
+                                        <th>reference</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stock-history-rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div id="reciepts" class="sectionDiv">
