@@ -113,12 +113,23 @@ def create_cash_sale(
         sale_id = int(cursor.lastrowid)
 
         for stock_id, name, quantity, unit_price, line_total in sale_lines:
+            before_row = cursor.execute(
+                """
+                SELECT weight_kg FROM Stock
+                WHERE stock_id = ? AND user_id = ? AND is_active = 1
+                """,
+                (stock_id, user_id),
+            ).fetchone()
+            if before_row is None or float(before_row[0]) < quantity:
+                raise ValueError(f"Not enough stock for {name}.")
+            quantity_before = float(before_row[0])
+            quantity_after = quantity_before - quantity
             cursor.execute(
                 """
-                UPDATE Stock SET weight_kg = weight_kg - ?
-                WHERE stock_id = ? AND user_id = ? AND weight_kg >= ?
+                UPDATE Stock SET weight_kg = ?
+                WHERE stock_id = ? AND user_id = ? AND is_active = 1 AND weight_kg >= ?
                 """,
-                (quantity, stock_id, user_id, quantity),
+                (quantity_after, stock_id, user_id, quantity),
             )
             if cursor.rowcount != 1:
                 raise ValueError(f"Not enough stock for {name}.")
@@ -129,6 +140,15 @@ def create_cash_sale(
                 ) VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (sale_id, stock_id, name, quantity, unit_price, line_total),
+            )
+            cursor.execute(
+                """
+                INSERT INTO StockMovements(
+                    user_id, stock_id, movement_type, quantity_delta,
+                    quantity_before, quantity_after, reference_type, reference_id, notes
+                ) VALUES (?, ?, 'sale_out', ?, ?, ?, 'sale', ?, 'Stock deducted by completed cash sale')
+                """,
+                (user_id, stock_id, -quantity, quantity_before, quantity_after, str(sale_id)),
             )
 
         return _sale_details(cursor, sale_id)
