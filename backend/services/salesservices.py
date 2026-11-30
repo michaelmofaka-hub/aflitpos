@@ -63,6 +63,7 @@ def create_cash_sale(
     with database_client() as client:
         cursor = client.cursor()
         ensure_business_schema(cursor)
+        client.commit()  # Commit schema upgrades before opening the write transaction.
         cursor.execute("BEGIN IMMEDIATE")
 
         existing = cursor.execute(
