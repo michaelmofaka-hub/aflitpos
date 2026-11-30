@@ -75,20 +75,8 @@ def delete_stock(*, user_id: int, stock_id: int) -> None:
     with database_client() as client:
         cursor = client.cursor()
         ensure_business_schema(cursor)
-        referenced = cursor.execute(
-            """
-            SELECT 1 FROM Purchases
-            WHERE user_id = ? AND stock_id = ?
-            UNION ALL
-            SELECT 1 FROM SaleItems AS items
-            JOIN Sales AS sales ON sales.sale_id = items.sale_id
-            WHERE sales.user_id = ? AND items.stock_id = ?
-            LIMIT 1
-            """,
-            (user_id, stock_id, user_id, stock_id),
-        ).fetchone()
-        if referenced:
-            raise ValueError("Stock with transaction history cannot be deleted.")
+        # Archive rather than physically delete so existing sale and purchase
+        # foreign keys and the full audit trail remain intact.
         current = cursor.execute(
             """
             SELECT weight_kg FROM Stock
