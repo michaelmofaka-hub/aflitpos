@@ -155,6 +155,61 @@ class BusinessApiTests(unittest.TestCase):
             [],
         )
 
+    def test_stock_archive_preserves_sales_and_purchase_history(self) -> None:
+        stock_response = self.client.post(
+            "/api/stocks",
+            headers=self.headers,
+            json={
+                "client_id": "archive-stock-1",
+                "name": "Maize",
+                "value": 4,
+                "price": 30,
+            },
+        )
+        self.assertEqual(stock_response.status_code, 201)
+        stock_id = stock_response.json()["stock_id"]
+        sale = self.client.post(
+            "/api/sales",
+            headers=self.headers,
+            json={
+                "client_id": "archive-sale-1",
+                "items": [{"stock_id": stock_id, "quantity": 1, "unit_price": 30}],
+                "amount_paid": 30,
+            },
+        )
+        self.assertEqual(sale.status_code, 201)
+
+        archived = self.client.delete(
+            f"/api/stocks/{stock_id}",
+            headers=self.headers,
+        )
+        self.assertEqual(archived.status_code, 200)
+        self.assertEqual(self.client.get("/api/stocks", headers=self.headers).json(), [])
+
+        history = self.client.get(
+            f"/api/stocks/movements?stock_id={stock_id}",
+            headers=self.headers,
+        )
+        self.assertEqual(history.status_code, 200)
+        self.assertEqual(
+            {movement["movement_type"] for movement in history.json()},
+            {"stock_in", "sale_out", "archived"},
+        )
+        saved_sales = self.client.get("/api/sales", headers=self.headers)
+        self.assertEqual(saved_sales.status_code, 200)
+        self.assertEqual(saved_sales.json()[0]["sale_id"], sale.json()["sale_id"])
+
+        rejected_sale = self.client.post(
+            "/api/sales",
+            headers=self.headers,
+            json={
+                "client_id": "archive-sale-2",
+                "items": [{"stock_id": stock_id, "quantity": 1, "unit_price": 30}],
+                "amount_paid": 30,
+            },
+        )
+        self.assertEqual(rejected_sale.status_code, 422)
+
     def test_socket_connections_require_a_live_bearer_session(self) -> None:
         token = self.headers["Authorization"].split(" ", 1)[1]
         with patch.object(sio, "save_session", new_callable=AsyncMock) as save_session:
