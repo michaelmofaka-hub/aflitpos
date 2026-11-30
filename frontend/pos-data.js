@@ -81,6 +81,50 @@ function updateProductOptions() {
     });
 }
 
+async function loadStockMovements() {
+    const message = byId('stock-history-message');
+    const rows = byId('stock-history-rows');
+    if (!userId || !sessionStorage.getItem('pos_access_token')) {
+        message.textContent = 'Sign in to view stock movement history.';
+        rows.replaceChildren();
+        return;
+    }
+
+    message.textContent = 'Loading stock movement history…';
+    try {
+        const movements = await apiRequest('/api/stocks/movements?limit=500');
+        rows.replaceChildren();
+        if (!movements.length) {
+            message.textContent = 'No stock movements have been recorded yet.';
+            return;
+        }
+
+        movements.forEach(movement => {
+            const row = document.createElement('tr');
+            const values = [
+                movement.created_at ? new Date(movement.created_at.replace(' ', 'T') + 'Z').toLocaleString() : '—',
+                movement.stock_name || `Stock #${movement.stock_id}`,
+                String(movement.movement_type || '').replaceAll('_', ' '),
+                `${movement.quantity_delta > 0 ? '+' : ''}${Number(movement.quantity_delta).toFixed(3)}`,
+                Number(movement.quantity_before).toFixed(3),
+                Number(movement.quantity_after).toFixed(3),
+                movement.reference_id
+                    ? `${movement.reference_type} #${movement.reference_id}`
+                    : movement.reference_type || '—',
+            ];
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = String(value);
+                row.appendChild(cell);
+            });
+            rows.appendChild(row);
+        });
+        message.textContent = `Showing the latest ${movements.length} stock movement(s).`;
+    } catch (error) {
+        displayError(message, error);
+    }
+}
+
 function renderStocks() {
     const list = byId('stock-list');
     list.replaceChildren();
@@ -523,14 +567,16 @@ async function loadReport() {
 
 async function refreshAll() {
     if (!sessionStorage.getItem('pos_access_token') || !userId) return;
-    await Promise.all([
+    const tasks = [
         loadStocks(),
         loadSales(),
         loadTransactions(),
         loadSettings(),
         loadDashboard(),
         loadReport(),
-    ]);
+    ];
+    if (!byId('stock-history').hidden) tasks.push(loadStockMovements());
+    await Promise.all(tasks);
 }
 
 async function syncPending() {
@@ -919,6 +965,12 @@ function installHandlers() {
         document.querySelector('.addstocksection').style.display = 'none';
     });
     stockForm.addEventListener('submit', saveStock);
+    byId('stock-history-toggle').addEventListener('click', () => {
+        const panel = byId('stock-history');
+        panel.hidden = !panel.hidden;
+        byId('stock-history-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) loadStockMovements();
+    });
     byId('sellstock').addEventListener('click', prepareSale);
     document.querySelector('.newsalebtn').addEventListener('click', () => {
         document.querySelector('.newsales').style.display = 'flex';
@@ -991,6 +1043,8 @@ export function initializePosData() {
         stocks = [];
         sales = [];
         transactions = [];
+        byId('stock-history-rows').replaceChildren();
+        byId('stock-history-message').textContent = 'Sign in to view stock movement history.';
         settings = {};
         renderStocks();
         renderTransactions();
