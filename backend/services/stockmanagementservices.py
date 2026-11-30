@@ -124,7 +124,7 @@ def get_stock_by_user(user_id: int) -> list[dict[str, Any]]:
         rows = cursor.execute(
             """
             SELECT stock_id, name, weight_kg, price_ksh
-            FROM Stock WHERE user_id = ?
+            FROM Stock WHERE user_id = ? AND is_active = 1
             ORDER BY name COLLATE NOCASE, stock_id
             """,
             (user_id,),
@@ -135,6 +135,46 @@ def get_stock_by_user(user_id: int) -> list[dict[str, Any]]:
             "name": row[1],
             "value": float(row[2]),
             "price": float(row[3]),
+        }
+        for row in rows
+    ]
+
+
+def list_stock_movements(
+    *,
+    user_id: int,
+    stock_id: int | None = None,
+    limit: int = 500,
+) -> list[dict[str, Any]]:
+    with database_client() as client:
+        cursor = client.cursor()
+        ensure_business_schema(cursor)
+        query = """
+            SELECT movement_id, stock_id, movement_type, quantity_delta,
+                   quantity_before, quantity_after, reference_type,
+                   reference_id, notes, created_at
+            FROM StockMovements
+            WHERE user_id = ?
+        """
+        parameters: list[Any] = [user_id]
+        if stock_id is not None:
+            query += " AND stock_id = ?"
+            parameters.append(stock_id)
+        query += " ORDER BY created_at DESC, movement_id DESC LIMIT ?"
+        parameters.append(limit)
+        rows = cursor.execute(query, parameters).fetchall()
+    return [
+        {
+            "movement_id": int(row[0]),
+            "stock_id": int(row[1]),
+            "movement_type": row[2],
+            "quantity_delta": float(row[3]),
+            "quantity_before": float(row[4]),
+            "quantity_after": float(row[5]),
+            "reference_type": row[6],
+            "reference_id": row[7],
+            "notes": row[8],
+            "created_at": row[9],
         }
         for row in rows
     ]
