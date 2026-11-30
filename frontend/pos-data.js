@@ -757,13 +757,36 @@ async function savePurchase(event) {
 
 async function saveSettings(event) {
     event.preventDefault();
+    if (!userId) {
+        const messageId = event.currentTarget.id === 'report-preferences-form'
+            ? 'report-preferences-message'
+            : 'shop-profile-message';
+        return displayError(byId(messageId), new Error('Sign in before saving settings.'));
+    }
+
+    const isReportPreferences = event.currentTarget.id === 'report-preferences-form';
     const localSettings = {
-        shop_name: byId('settings-shop-name').value.trim(),
-        location: byId('settings-shop-location').value.trim(),
-        phone: byId('settings-shop-phone').value.trim(),
-        email: byId('settings-shop-email').value.trim(),
-        report_group: byId('default-report-group').value,
+        shop_name: settings.shop_name || '',
+        location: settings.location || '',
+        phone: settings.phone || '',
+        email: settings.email || '',
+        report_group: settings.report_group || 'day',
     };
+
+    if (isReportPreferences) {
+        localSettings.report_group = byId('default-report-group').value;
+    } else {
+        localSettings.shop_name = byId('settings-shop-name').value.trim();
+        localSettings.location = byId('settings-shop-location').value.trim();
+        localSettings.phone = byId('settings-shop-phone').value.trim();
+        localSettings.email = byId('settings-shop-email').value.trim();
+    }
+
+    const message = byId(isReportPreferences
+        ? 'report-preferences-message'
+        : 'shop-profile-message');
+    message.textContent = '';
+
     try {
         const result = await saveMutation(userId, {
             type: 'settings',
@@ -779,13 +802,12 @@ async function saveSettings(event) {
         }
         await setCached(userId, 'settings', settings);
         applyShopProfile();
-        byId('shop-profile-message').textContent = result.queued
+        message.textContent = result.queued
             ? 'Settings saved on this device; waiting to sync.'
-            : 'Shop profile saved.';
-        byId('report-preferences-message').textContent = 'Report preference saved.';
+            : isReportPreferences ? 'Report preferences saved.' : 'Shop profile saved.';
         await loadReport();
     } catch (error) {
-        displayError(byId('shop-profile-message'), error);
+        displayError(message, error);
     }
 }
 
