@@ -873,8 +873,14 @@ function installHandlers() {
         document.querySelector('.mpesapayout').style.display = 'none';
     });
     byId('choose-mpesa').addEventListener('click', () => {
-        document.querySelector('.mpesapayout').style.display = 'flex';
+        document.querySelector('.mpesapayout').style.display = 'none';
         document.querySelector('.cashpayout').style.display = 'none';
+        document.querySelector('.statusText').textContent =
+            'M-Pesa is not connected yet. No M-Pesa payment can be requested or recorded. Please use Cash.';
+    });
+    byId('mpesa-send').addEventListener('click', () => {
+        document.querySelector('.statusText').textContent =
+            'M-Pesa payments are not configured. This button cannot process a payment.';
     });
     byId('cash-confirm').addEventListener('click', completeCashSale);
     byId('toggle-purchase-form').addEventListener('click', () => {
