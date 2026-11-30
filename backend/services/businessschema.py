@@ -168,6 +168,7 @@ def _migrate_stock_quantity_check(cursor: sqlite3.Cursor) -> None:
     is_active_sql = "is_active" if "is_active" in columns else "1"
 
     cursor.execute("PRAGMA foreign_keys = OFF")
+    cursor.execute("PRAGMA legacy_alter_table = ON")
     cursor.execute("ALTER TABLE Stock RENAME TO Stock_positive_quantity_legacy")
     _create_stock_table(cursor)
     cursor.execute(
@@ -182,4 +183,5 @@ def _migrate_stock_quantity_check(cursor: sqlite3.Cursor) -> None:
         """
     )
     cursor.execute("DROP TABLE Stock_positive_quantity_legacy")
+    cursor.execute("PRAGMA legacy_alter_table = OFF")
     cursor.execute("PRAGMA foreign_keys = ON")
