@@ -188,11 +188,45 @@ class BusinessApiTests(unittest.TestCase):
                 "INSERT INTO Stock(user_id, name, weight_kg, price_ksh) VALUES (?, ?, ?, ?)",
                 (user_id, "Flour", 1, 15),
             )
+            connection.execute(
+                """
+                CREATE TABLE Sales(
+                    sale_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    client_id TEXT NOT NULL,
+                    payment_method TEXT NOT NULL,
+                    total_ksh REAL NOT NULL,
+                    amount_paid_ksh REAL NOT NULL,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE(user_id, client_id),
+                    FOREIGN KEY(user_id) REFERENCES Users(user_id)
+                )
+                """
+            )
+            connection.execute(
+                """
+                CREATE TABLE SaleItems(
+                    sale_item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sale_id INTEGER NOT NULL,
+                    stock_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    quantity_kg REAL NOT NULL,
+                    unit_price_ksh REAL NOT NULL,
+                    line_total_ksh REAL NOT NULL,
+                    FOREIGN KEY(sale_id) REFERENCES Sales(sale_id) ON DELETE CASCADE,
+                    FOREIGN KEY(stock_id) REFERENCES Stock(stock_id) ON DELETE RESTRICT
+                )
+                """
+            )
             connection.commit()
         finally:
             connection.close()
 
         stock = self.client.get("/api/stocks", headers=self.headers).json()[0]
+        with database.database_client() as migrated:
+            foreign_keys = migrated.execute("PRAGMA foreign_key_list(SaleItems)").fetchall()
+            self.assertTrue(any(row[2] == "Stock" for row in foreign_keys))
+            self.assertEqual(migrated.execute("PRAGMA foreign_key_check").fetchall(), [])
         updated = self.client.put(
             f"/api/stocks/{stock['stock_id']}",
             headers=self.headers,
