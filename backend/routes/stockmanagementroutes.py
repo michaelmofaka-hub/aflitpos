@@ -70,4 +70,4 @@ async def remove_stock(
         "deleted",
         {"stock_id": stock_id},
     )
-    return {"message": "Stock item deleted."}
+    return {"message": "Stock item archived."}
