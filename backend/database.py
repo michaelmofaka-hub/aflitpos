@@ -1,12 +1,15 @@
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Generator
 
 
-# Keep the existing database location to avoid silently switching or losing
-# the deployed POS database. Configure a persistent disk before changing it.
-DATABASE_PATH = Path(__file__).resolve().parent / "pos.db"
+DEFAULT_DATABASE_PATH = Path(__file__).resolve().parent / "pos.db"
+DATABASE_PATH = Path(
+    os.environ.get("POS_DATABASE_PATH", str(DEFAULT_DATABASE_PATH))
+).expanduser()
+DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 @contextmanager
