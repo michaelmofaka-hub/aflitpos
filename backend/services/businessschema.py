@@ -15,6 +15,10 @@ def ensure_business_schema(cursor: sqlite3.Cursor) -> None:
     }
     if "client_id" not in stock_columns:
         cursor.execute("ALTER TABLE Stock ADD COLUMN client_id TEXT")
+    if "is_active" not in stock_columns:
+        cursor.execute(
+            "ALTER TABLE Stock ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1"
+        )
     cursor.execute(
         """
         CREATE UNIQUE INDEX IF NOT EXISTS idx_stock_user_client
@@ -90,6 +94,53 @@ def ensure_business_schema(cursor: sqlite3.Cursor) -> None:
     cursor.execute(
         "CREATE INDEX IF NOT EXISTS idx_purchases_user_created ON Purchases(user_id, created_at)"
     )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS StockMovements(
+            movement_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            stock_id INTEGER NOT NULL,
+            movement_type TEXT NOT NULL CHECK(
+                movement_type IN (
+                    'opening_balance', 'stock_in', 'sale_out',
+                    'adjustment_in', 'adjustment_out', 'archived'
+                )
+            ),
+            quantity_delta REAL NOT NULL,
+            quantity_before REAL NOT NULL CHECK(quantity_before >= 0),
+            quantity_after REAL NOT NULL CHECK(quantity_after >= 0),
+            reference_type TEXT NOT NULL,
+            reference_id TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES Users(user_id),
+            FOREIGN KEY(stock_id) REFERENCES Stock(stock_id) ON DELETE RESTRICT
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_stock_movements_user_stock_date
+        ON StockMovements(user_id, stock_id, created_at, movement_id)
+        """
+    )
+    cursor.execute(
+        """
+        INSERT INTO StockMovements(
+            user_id, stock_id, movement_type, quantity_delta,
+            quantity_before, quantity_after, reference_type, notes
+        )
+        SELECT
+            stock.user_id, stock.stock_id, 'opening_balance',
+            stock.weight_kg, 0, stock.weight_kg, 'migration',
+            'Opening balance captured when stock movement tracking was enabled'
+        FROM Stock AS stock
+        WHERE NOT EXISTS (
+            SELECT 1 FROM StockMovements AS movement
+            WHERE movement.stock_id = stock.stock_id
+        )
+        """
+    )
 
 
 def _create_stock_table(cursor: sqlite3.Cursor) -> None:
@@ -102,6 +153,7 @@ def _create_stock_table(cursor: sqlite3.Cursor) -> None:
             weight_kg REAL NOT NULL CHECK(weight_kg >= 0),
             price_ksh REAL NOT NULL CHECK(price_ksh >= 0),
             client_id TEXT,
+            is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)),
             FOREIGN KEY(user_id) REFERENCES Users(user_id)
         )
         """
@@ -113,14 +165,19 @@ def _migrate_stock_quantity_check(cursor: sqlite3.Cursor) -> None:
         row[1] for row in cursor.execute("PRAGMA table_info(Stock)").fetchall()
     }
     client_id_sql = "client_id" if "client_id" in columns else "NULL"
+    is_active_sql = "is_active" if "is_active" in columns else "1"
 
     cursor.execute("PRAGMA foreign_keys = OFF")
     cursor.execute("ALTER TABLE Stock RENAME TO Stock_positive_quantity_legacy")
     _create_stock_table(cursor)
     cursor.execute(
         f"""
-        INSERT INTO Stock(stock_id, user_id, name, weight_kg, price_ksh, client_id)
-        SELECT stock_id, user_id, name, weight_kg, price_ksh, {client_id_sql}
+        INSERT INTO Stock(
+            stock_id, user_id, name, weight_kg, price_ksh, client_id, is_active
+        )
+        SELECT
+            stock_id, user_id, name, weight_kg, price_ksh,
+            {client_id_sql}, {is_active_sql}
         FROM Stock_positive_quantity_legacy
         """
     )
