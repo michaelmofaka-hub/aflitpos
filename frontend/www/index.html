@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Aflit POS</title>
+</head>
+<body>
+    <header>
+        <h1 class="logo">aflit POS</h1>
+        <nav class="navigation">
+            <ul>
+                <li class="nav-link" data-target="#overview">home</li>
+                <li class="nav-link" data-target="#stock">products</li>
+                <li class="nav-link" data-target="#reciepts">orders</li>
+                
+            </ul>
+            <button id="menu"><i class="fas fa-bars"></i></button>
+            <button id="notifications">
+                    <i class="fas fa-bell"></i> 
+            </button>
+            <span id="sync-status" role="status" aria-live="polite">offline data ready</span>
+            <button id="account" type="button">sign in</button>
+            
+        </nav>
+    </header>
+    <div class="usersection">
+        <form id="user_container">
+            <h1>welcome to Aflit POS</h1>
+            <label for="signup-name">
+                username:
+            </label>
+            <input type="text" id="signup-name" name="name" placeholder="enter your username or create one" required/>
+            <label for="signup-password">
+                password:
+            </label>
+            <input type="password" id="signup-password" name="password" placeholder="enter your password" minlength="8" maxlength="128" required />
+            <label for="signup-email">
+                email:
+            </label>
+            <input type="email" id="signup-email" name="email" placeholder="enter your email" required />
+            
+            <input type="submit" class="submit"/>
+            <p>have an account</p><a id="show_login" href="#">login</a>
+
+        </form>
+        <form id="user_container_login">
+            <h1>welcome to Aflit POS</h1>
+            <label for="login-email">
+                email:
+            </label>
+            <input type="email" id="login-email" name="email" placeholder="enter your email" required autocomplete="username"/>
+            <label for="login-password">
+                password:
+            </label>
+            <input type="password" id="login-password" name="password" placeholder="enter your password" maxlength="128" required autocomplete="current-password"/>
+            <a id="forgot_btn" href="#">forgot password</a>
+            <input type="submit" class="submit"/>
+            <p id="login-message" role="status" aria-live="polite"></p>
+            <p>don't have an account</p><a id="show_signup" href="#">sign up</a>
+
+        </form>
+        <form id="form_forgot">
+            <h1>enter your email or number to be sent a recovery code.</h1>
+                <div class="choose_how">
+                    <div class="email">
+                        <label for="email">email:</label>
+                            <input type="email" id="email" name="email" placeholder="enter your email">
+                    </div>
+                    <div class="password">
+                        <label for="number">number:</label>
+                        <input type="text" id="number" name="number" placeholder="+25412345678">
+                    </div>
+                    <input type="submit" class="submit"/>
+                    
+                </div>
+            <a id="back_to_signup" href="#">back to sign un</a>
+        </form>
+    </div>
+   <main class="main">
+    <aside class="sidebar">
+        <ul class="sidenav">
+            <li  class="sidebar-content active" data-target="#overview">overview</li>
+            <li class="sidebar-content " data-target="#sales">sales</li>
+            <li class="sidebar-content " data-target="#stock">stock</li>
+            <li class="sidebar-content " data-target="#reciepts">reciepts</li>
+            <li class="sidebar-content " data-target="#reports">reports</li>
+            <li class="sidebar-content " data-target="#settings">settings</li>
+        </ul>
+    </aside>
+    <section class="container">
+        <div id="overview" class="sectionDiv">
+            <div class="metrics">
+                <article class="metricCard">
+                    <p>total sales</p>
+                    <span id="overview-sales-total">KSh 0.00</span>
+                </article>
+                <article class="metricCard">
+                    <p>transactions</p>
+                    <span id="overview-sales-count">0</span>
+                </article>
+            </div>
+            <div class="metrics">
+                <article class="metricCard">
+                    <p>items in stock</p>
+                    <span id="overview-products-count">0</span>
+                </article>
+                <article class="metricCard">
+                    <p>quantity in stock (kg)</p>
+                    <span id="overview-stock-quantity">0.000</span>
+                </article>
+            </div>
+
+            <div class="recents">
+                <h4>recent sales</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>reciept</th>
+                            <th>amount</th>
+                            <th>payment method</th>
+                            <th>date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="overview-recent-sales"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="sales" class="sectionDiv">
+                <div class="topnav">
+                    <h2>sales</h2>
+                    <button class="newsalebtn">new sale</button> 
+                </div>
+                <div class="newsales">
+                    <h1>new sale</h1>
+                    <button class="cancel">x</button>
+                    <label for="product-name">name</label>
+                    <input type="text" id="product-name" list="fromstore" name="fromstore" placeholder="choose from stock" required>
+                    <datalist name="fromstore" id="fromstore"></datalist>
+                    <div><p>quantity/kiasi</p><input type="number" id="quantity" min="0.001" step="0.001" required></div>
+                    <label for="sale-price">sale price per kg (KSh)</label>
+                    <input type="number" id="sale-price" min="0" step="0.01" required>
+                    <p>or</p>
+                    <p>enter quantity in kgs or volume(cm3)</p><input type="text" placeholder="value in kgs or cm3">
+                    <input type="submit" id="sellstock" />
+                    <input type="button" id="cancel" value="cancel">
+                </div>
+                <div class="search-bar">
+                    <input type="search" id="product-search" placeholder="search product">
+                </div> 
+                      
+            
+            <div class="product-list"></div>
+
+            
+            
+            <div class="payment">
+                <div class="subtotal">
+                    <p class="total">total</p>
+                    <span id="payment-total">kshs 0</span>
+                </div>
+                <button id="choose-mpesa" class="payment_buttons" type="button">
+                    mpesa
+                </button>
+                <button id="choose-cash" class="payment_buttons" type="button">
+                    cash
+                </button>
+                <div class="mpesapayout">
+                    <h3>enter mpesa number</h3>
+                    <input id="mpesa-number" type="tel" placeholder="enter the customers number">
+                    <button id="mpesa-send" type="button">send transaction</button>
+                </div>
+                <div class="cashpayout">
+                    <h3>cash payout</h3>
+                    <input id="cash-paid" type="number" min="0" step="0.01" placeholder="enter amount paid">
+                    <button id="cash-confirm" type="button">confirm cash payment</button>
+                </div>
+            </div>
+
+            <div class="status">
+                <p class="statusText">complete and print reciept</p>
+            </div>
+        </div>
+        <div id="stock" class="sectionDiv">
+            <div class="topnav">
+                <div class="topdiv">
+                    <h1>stock management</h1>
+                    <span>products and inventory</span>
+                </div>
+                    
+                    <button id="addstock">add stock</button>
+            </div>
+            <form class="addstocksection" id="addstockform">
+                <h1>add stock.</h1>
+                <button class="cancel" type="button" aria-label="Close add stock form">x</button>
+                <label for="stock-name">name:</label>
+                <input type="text" id="stock-name" name="name" maxlength="100" placeholder="enter stock name" required>
+                <label for="stock-value">quantity (kg):</label>
+                <input type="number" id="stock-value" name="value" min="0.001" step="0.001" placeholder="enter quantity in kg" required>
+                <label for="stock-price">price (KSh):</label>
+                <input type="number" id="stock-price" name="price" min="0" step="0.01" placeholder="enter price" required>
+                <input type="submit" id="add" value="save stock">
+            </form>
+            <p id="stock-message" role="status" aria-live="polite"></p>
+            <div class="stockcount">
+                <article class="minicard">
+                    <p>total products</p>
+                    <span id="stock-products-count">0</span>
+                </article>
+                <article class="minicard">
+                    <p>total quantity (kg)</p>
+                    <span id="stock-quantity-total">0</span>
+                </article>
+            </div>
+            <div class="search-bar">
+                <input type="search" placeholder="search stock name or barcode">
+            </div>
+            <div class="prouctcontainer">
+                <div class="minidiv">
+                    <p class="stockstatus active">all products</p>
+                    <p class="stockstatus">low stock</p>
+                    <p class="stockstatus">out of stock</p>
+                </div>
+                <p id="stock-list-message" role="status">Sign in to load your stock.</p>
+                <div class="flexdiv" id="stock-list"></div>
+            </div>
+        </div>
+        <div id="reciepts" class="sectionDiv">
+            <div class="topdiv">
+                <h1>transactions</h1>
+            </div>
+            <div class="topbar">
+                <div class="buttondiv">
+                    <button id="alltransactions">all transactions</button> 
+                    <button id="export" type="button">export</button>
+                    <button id="toggle-purchase-form" type="button">record purchase</button>
+                </div>
+                <div class="search-section">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="search" id="transaction-search" placeholder="search transactions">
+                </div>
+            </div>
+            <form id="purchase-form" class="catalogue" hidden>
+                <label for="purchase-stock">stock item</label>
+                <select id="purchase-stock" required></select>
+                <label for="purchase-supplier">supplier</label>
+                <input id="purchase-supplier" maxlength="160">
+                <label for="purchase-quantity">quantity (kg)</label>
+                <input id="purchase-quantity" type="number" min="0.001" step="0.001" required>
+                <label for="purchase-unit-cost">unit cost (KSh)</label>
+                <input id="purchase-unit-cost" type="number" min="0" step="0.01" required>
+                <button type="submit">save purchase</button>
+            </form>
+            <p id="purchase-message" role="status" aria-live="polite"></p>
+            <div class="selectfromrange">
+                <div class="inputsection">
+                    <input type="date" id="transaction-date">
+                </div>
+                <div class="rightsection">
+                    <div class="floatright">
+                        <h4>transactions</h4>
+                        <ul>
+                            <li id="all">all</li>
+                            <li id="sales-filter">sales</li>
+                            <li id="purchases">purchases</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="float">
+                <div class="transactionrecord" id="transaction-list">
+                    <div class="smallnav">
+                        <h1>transactions</h1>
+                        <span id="transaction-count">0 records</span>
+                    </div>
+                    <p id="transaction-message" role="status"></p>
+                    <div id="transaction-rows"></div>
+                </div>
+
+                <div class="transactiondetails">
+                    <div class="smallnav">
+                        
+                        <h4>payment details</h4>
+                        <span class="statusb" id="transaction-detail-status">—</span>
+                    </div>
+                    <div class="smallnav">
+                        <h4>total amount</h4>
+                        <span class="totalamount" id="transaction-detail-total">—</span>
+                    </div>
+                    <div class="smallnav">
+                        <h4>total paid</h4>
+                        <span class="totalpaid" id="transaction-detail-paid">—</span>
+                    </div>
+                    <div class="refundsummary">
+                        <h4>refund summary</h4>
+                        <div class="refundcontainer"><p>No refunds recorded.</p></div>
+                        
+                    </div>
+                    <div class="customerdetails">
+                        <h4>customer details</h4>
+                        <div class="customercontainer"></div>
+                        <div class="buttonsection">
+                            <button id="print">print</button>
+                            <button id="edit">edit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+        </div>
+        <div id="reports" class="sectionDiv">
+            <div class="topnav">
+                <h1>business reports</h1>
+                <button id="reports-export" type="button">export csv</button>
+            </div>
+            <div class="topbar">
+                <div class="period" id="report-filters">
+                    <div class="category">
+                        <label for="report-start">from</label>
+                        <input type="date" id="report-start">
+                        <label for="report-end">to</label>
+                        <input type="date" id="report-end">
+                        <label for="report-group">group by</label>
+                        <select id="report-group">
+                            <option value="day">day</option>
+                            <option value="week">week</option>
+                            <option value="month">month</option>
+                        </select>
+                        <button id="report-generate" type="button">generate</button>
+                        <button id="report-reset" type="button">reset</button>
+                    </div>
+                </div>
+            </div>
+            <p id="report-message" role="status">Report data is loaded for the signed-in account.</p>
+            <div class="metrics" id="report-summary">
+                <article class="metricCard">
+                    <p>sales revenue</p>
+                    <span id="report-revenue">KSh 0.00</span>
+                </article>
+                <article class="metricCard">
+                    <p>paid transactions</p>
+                    <span id="report-transactions">0</span>
+                </article>
+                <article class="metricCard">
+                    <p>average sale</p>
+                    <span id="report-average">KSh 0.00</span>
+                </article>
+                <article class="metricCard">
+                    <p>units sold</p>
+                    <span id="report-units">0</span>
+                </article>
+            </div>
+            <div class="float">
+                <div class="transactionrecord">
+                    <div class="smallnav">
+                        <h2>sales trend</h2>
+                    </div>
+                    <div class="recents">
+                        <table>
+                            <thead>
+                                <tr><th>period</th><th>revenue</th><th>sales</th></tr>
+                            </thead>
+                            <tbody id="report-trend"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="transactionrecord">
+                    <div class="smallnav">
+                        <h2>payment methods</h2>
+                    </div>
+                    <div class="recents">
+                        <table>
+                            <thead>
+                                <tr><th>method</th><th>transactions</th><th>revenue</th></tr>
+                            </thead>
+                            <tbody id="report-payments"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="float">
+                <div class="transactionrecord">
+                    <div class="smallnav">
+                        <h2>top-selling products</h2>
+                    </div>
+                    <div class="recents">
+                        <table>
+                            <thead>
+                                <tr><th>product</th><th>units sold</th><th>revenue</th></tr>
+                            </thead>
+                            <tbody id="report-products"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="settings" class="sectionDiv">
+            <div class="topnav">
+                <h1>settings</h1>
+            </div>
+            <div class="settingspage stockcount">
+                <div class="profile" role="button" tabindex="0" data-settings-panel="shop-profile-settings">
+                    <h3>shop profile</h3>
+                    <p>business name, location and contact details</p>
+                </div>
+                <div class="profile" role="button" tabindex="0" data-settings-panel="report-preferences-settings">
+                    <h3>report preferences</h3>
+                    <p>choose the default reporting period</p>
+                </div>
+                <div class="profile" role="button" tabindex="0" data-settings-panel="account-settings">
+                    <h3>accounts and permissions</h3>
+                    <p>account access and role management information</p>
+                </div>
+            </div>
+            <div id="settingshow" class="inactive">
+                <button id="back" type="button"><i class="fas fa-chevron-left"></i> back</button>
+                <section id="shop-profile-settings" class="settings-detail" hidden>
+                    <h2>shop profile</h2>
+                    <form id="shop-profile-form" class="catalogue">
+                        <label for="settings-shop-name">business name</label>
+                        <input id="settings-shop-name" name="shopName" type="text" required>
+                        <label for="settings-shop-location">location</label>
+                        <input id="settings-shop-location" name="location" type="text">
+                        <label for="settings-shop-phone">contact number</label>
+                        <input id="settings-shop-phone" name="phone" type="tel">
+                        <label for="settings-shop-email">email</label>
+                        <input id="settings-shop-email" name="email" type="email">
+                        <button type="submit">save shop profile</button>
+                    </form>
+                    <p id="shop-profile-message" role="status"></p>
+                </section>
+                <section id="report-preferences-settings" class="settings-detail" hidden>
+                    <h2>report preferences</h2>
+                    <form id="report-preferences-form" class="catalogue">
+                        <label for="default-report-group">default report grouping</label>
+                        <select id="default-report-group" name="grouping">
+                            <option value="day">day</option>
+                            <option value="week">week</option>
+                            <option value="month">month</option>
+                        </select>
+                        <button type="submit">save preferences</button>
+                    </form>
+                    <p id="report-preferences-message" role="status"></p>
+                </section>
+                <section id="account-settings" class="settings-detail" hidden>
+                    <h2>accounts and permissions</h2>
+                    <p>Sign-in and account creation use the existing account flows. Role and permission management is not connected to a backend yet.</p>
+                </section>
+            </div>
+        </div>        
+    </section>
+    <button id="aside" type="button" aria-label="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
+   </main>
+    </section>
+    
+   <script type="module" src="app.js"></script>
+   <script src="socket.io.min.js"></script>
+   <script src="script.js"></script>
+</body>
+</html>

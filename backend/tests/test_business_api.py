@@ -1,0 +1,175 @@
+import asyncio
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from fastapi.testclient import TestClient
+
+import backend.database as database
+from backend.realtime import connect, sio
+from backend.server import app
+
+
+class BusinessApiTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        database_path = Path(self.temporary_directory.name) / "pos-test.db"
+        self.database_patch = patch.object(database, "DATABASE_PATH", database_path)
+        self.database_patch.start()
+        self.client = TestClient(app)
+        self.headers = self.create_account("shop@example.com")
+
+    def tearDown(self) -> None:
+        self.database_patch.stop()
+        self.temporary_directory.cleanup()
+
+    def create_account(self, email: str) -> dict[str, str]:
+        response = self.client.post(
+            "/users/add/",
+            json={
+                "name": "Shop owner",
+                "email": email,
+                "password": "secure-password-123",
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        login = self.client.post(
+            "/users/login/",
+            json={"email": email, "password": "secure-password-123"},
+        )
+        self.assertEqual(login.status_code, 200)
+        return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    def test_sales_are_idempotent_and_update_reports_and_stock(self) -> None:
+        stock = self.client.post(
+            "/api/stocks",
+            headers=self.headers,
+            json={
+                "client_id": "stock-client-1",
+                "name": "Rice",
+                "value": 5,
+                "price": 25,
+            },
+        )
+        self.assertEqual(stock.status_code, 201)
+        payload = {
+            "client_id": "sale-client-1",
+            "items": [{
+                "stock_id": stock.json()["stock_id"],
+                "quantity": 1.25,
+                "unit_price": 100,
+            }],
+            "amount_paid": 150,
+        }
+
+        first = self.client.post("/api/sales", headers=self.headers, json=payload)
+        retry = self.client.post("/api/sales", headers=self.headers, json=payload)
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(retry.status_code, 201)
+        self.assertEqual(first.json()["sale_id"], retry.json()["sale_id"])
+        self.assertEqual(first.json()["total"], 125)
+        self.assertEqual(first.json()["change"], 25)
+
+        stock_after_sale = self.client.get("/api/stocks", headers=self.headers)
+        self.assertEqual(stock_after_sale.json()[0]["value"], 3.75)
+        report = self.client.get("/api/reports", headers=self.headers)
+        self.assertEqual(report.json()["summary"]["transactions"], 1)
+        self.assertEqual(report.json()["summary"]["revenue"], 125)
+        dashboard = self.client.get("/api/dashboard", headers=self.headers)
+        self.assertEqual(dashboard.json()["sales_count"], 1)
+
+    def test_settings_purchases_and_user_isolation(self) -> None:
+        stock = self.client.post(
+            "/api/stocks",
+            headers=self.headers,
+            json={"name": "Beans", "value": 2, "price": 10},
+        ).json()
+        purchase = self.client.post(
+            "/api/purchases",
+            headers=self.headers,
+            json={
+                "client_id": "purchase-client-1",
+                "stock_id": stock["stock_id"],
+                "supplier": "Local supplier",
+                "quantity": 3,
+                "unit_cost": 8,
+            },
+        )
+        self.assertEqual(purchase.status_code, 201)
+        quantity = self.client.get("/api/stocks", headers=self.headers).json()[0]["value"]
+        self.assertEqual(quantity, 5)
+
+        settings = self.client.put(
+            "/api/settings",
+            headers=self.headers,
+            json={
+                "shop_name": "Corner Shop",
+                "location": "Nairobi",
+                "phone": "",
+                "email": "",
+                "report_group": "week",
+            },
+        )
+        self.assertEqual(settings.status_code, 200)
+        self.assertEqual(settings.json()["shop_name"], "Corner Shop")
+        self.assertEqual(
+            self.client.get("/api/settings", headers=self.headers).json()["report_group"],
+            "week",
+        )
+
+        other_headers = self.create_account("other@example.com")
+        other_stock = self.client.get("/api/stocks", headers=other_headers)
+        self.assertEqual(other_stock.status_code, 200)
+        self.assertEqual(other_stock.json(), [])
+
+    def test_socket_connections_require_a_live_bearer_session(self) -> None:
+        token = self.headers["Authorization"].split(" ", 1)[1]
+        with patch.object(sio, "save_session", new_callable=AsyncMock) as save_session:
+            with patch.object(sio, "enter_room", new_callable=AsyncMock) as enter_room:
+                self.assertTrue(asyncio.run(connect("socket-test", {}, {"token": token})))
+                save_session.assert_awaited_once_with("socket-test", {"user_id": 1})
+                enter_room.assert_awaited_once_with("socket-test", "user:1")
+        self.assertFalse(asyncio.run(connect("invalid-socket", {}, {"token": "invalid"})))
+
+    def test_legacy_stock_table_migrates_and_can_reach_zero(self) -> None:
+        database_path = database.DATABASE_PATH
+        connection = sqlite3.connect(database_path)
+        try:
+            user_id = connection.execute(
+                "SELECT user_id FROM Users WHERE email = ?",
+                ("shop@example.com",),
+            ).fetchone()[0]
+            connection.execute(
+                """
+                CREATE TABLE Stock(
+                    stock_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    weight_kg REAL NOT NULL CHECK(weight_kg > 0),
+                    price_ksh REAL NOT NULL CHECK(price_ksh >= 0),
+                    FOREIGN KEY(user_id) REFERENCES Users(user_id)
+                )
+                """
+            )
+            connection.execute(
+                "INSERT INTO Stock(user_id, name, weight_kg, price_ksh) VALUES (?, ?, ?, ?)",
+                (user_id, "Flour", 1, 15),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+        stock = self.client.get("/api/stocks", headers=self.headers).json()[0]
+        updated = self.client.put(
+            f"/api/stocks/{stock['stock_id']}",
+            headers=self.headers,
+            json={"name": "Flour", "value": 0, "price": 15},
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.json()["value"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

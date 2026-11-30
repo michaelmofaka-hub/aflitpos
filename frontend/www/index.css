@@ -1,0 +1,445 @@
+.topdiv{
+    margin: 20px 0;
+}
+.topdiv h1{
+    text-transform: capitalize;
+}
+.topbar,
+.searchsection,
+.nav,
+.topnav,
+.item{
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+}
+.buttondiv{
+    display: inline-flex;
+    gap: 16px;
+    width: 100%;
+}
+.buttondiv button,
+.searchsection input,
+.selectfromrange input,
+.transaction,
+.floatright li,
+.floatleft li,
+.buttonsection button,
+.category input, .category button, .category select,
+.topnav button,
+.searcharea input,
+.gridrow1 button,
+.minicard,
+#settingshow button,
+#aside
+{
+    padding: 12px;
+    width: auto;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+    border: none;
+    text-transform: capitalize;
+}
+.selectfromrange,
+.buttonsection
+{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+}
+.buttondiv button:hover,
+.floatright li:hover,
+.floatleft li:hover,
+.buttonsection button:hover,
+.topnav button:hover,
+.category button:hover,
+.gridrow1 button:hover,
+#back:hover
+{
+    transition: .4s ease;
+    background: #66c70c;
+}
+.searchsection{
+    background: #fefefe;
+    border-radius: 12px;
+    width: auto;
+}
+.searchsection input{
+    width: auto;
+    overflow: scroll;
+    height: auto;
+    background: none;
+    color: var(--text-color);
+}
+.selectfromrange{
+    margin: 20px 0;
+}
+.float{
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    align-items: flex-start;
+}
+.transactionrecord{
+    flex: 3 1 0;
+    min-width: 0;
+    background: #7e71714d;
+    border-radius: 12px;
+    padding: 12px;
+    overflow: scroll;
+    scrollbar-width: none;
+}
+.transaction{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    background: #dfd5d54f;
+    padding: 24px;
+}
+.transactiondetails,
+.refundsummary{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    background: #dfd5d54f;
+    border-radius: 12px;
+    padding: 12px;
+    width: 100%;
+}
+.transactiondetails{
+    flex: 2 1 0;
+    min-width: 0;
+}
+.transactiondetails span{
+    background: #8fd64d;
+}
+.rightsection{
+    display: flex;
+    width: 100%;
+    flex: 1;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+}
+.floatright ul,
+.floatleft ul{
+    list-style: none;
+    display: flex;
+    gap: 12px;
+}
+.floatright li,
+.floatleft li{
+    padding: 8px;
+}
+.smallnav{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+}
+.smallnav span,
+.refundcontainer div span{
+    padding: 8px;
+    border-radius: 8px;
+}
+.totalamount,
+.totalpaid{
+    background: none;
+}
+.refundcontainer,
+.customercontainer,
+.buttonsection,
+.searcharea{
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    margin: 12px 0;
+}
+.refundcontainer{
+    display: flex;
+    flex-direction: column;
+}
+.refundcontainer div,
+.customercontainer div,
+.buttonsection,
+.sign{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex: 1;
+    margin: 14px 0;
+}
+.refundsummary{
+    display: grid;
+    gap: 12px;
+    background: #b4030327;
+    border: 1px solid #b40303;
+}
+.buttonsection button{
+    flex: 1;
+}
+#name{
+    background: none;
+    font-weight: bold;
+}
+.category{
+    display: flex;
+    width: 100%;
+    gap: 20px;
+}
+.flow{
+    margin: 20px 0;
+}
+.flow h2{
+    text-transform: capitalize;
+}
+.card{
+    padding: 12px 0;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+.vendorscontainer{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    gap: 12px;
+    background: #685d5d6b;
+    padding: 14px;
+    border-radius: 12px;
+}
+.product-grid{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.product-card{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    background: #dfd5d50e;
+    padding: 20px 12px;
+    border-radius: 12px;
+}
+.gridrow1 .headless{
+    margin: 20px 0;
+    text-transform: capitalize;
+}
+.gridrow1 p,
+.itemrow1 p,
+.itemcolumn{
+    text-transform: capitalize;
+}
+.stockcount{
+    display: flex;
+    width: 100%;
+    gap: 12px;    
+}
+.minicard{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: auto;
+    flex: 1;
+    background: #a18b8b2f;
+}
+.minicard span{
+    font-weight: bolder;
+    font-size: 28px;
+}
+.minidiv{
+    display: flex;
+    gap: 12px;
+}
+.minidiv .stockstatus{
+    background: #685d5d6b;
+    padding: 4px;
+    border-radius: 999px;
+    transition: .5s ease-in-out;
+}
+.stockstatus.active{
+    background: green;
+}
+.stockstatus:hover{
+    background: green;
+}
+.flexdiv{
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    padding: 20px 12px;
+    gap: 20px;
+    background: #dfd5d50e;
+    margin: 20px 0;
+    border-radius: 12px;
+}
+.item{
+    gap: 12px;
+    padding: 8px;
+    background: #7e71714d;
+}
+.item .itemrow1,
+.itemcolumn{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.profile{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    border-radius: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    background: #7e71714d;
+    margin: 20px 0;
+    transition: .4s ease-in-out;
+}
+.profile:hover,
+#aside:hover{
+    background: #8fd64d;
+}
+
+#settingshow{
+    display: none;
+    width: 100%;
+    height: 100%;
+    background: #7e71714d;
+    z-index: 9999;
+    border-radius: 12px;
+}
+#settingshow button{
+   width: 100px;
+   height: 40px;
+}
+#settingshow.active,
+.settingspage.active{
+    display: block;
+}
+#settingshow.inactive,
+.settingspage.inactive,
+.sidebar.inactive{
+    display: none;
+}
+#aside{
+    display: none;
+    border-radius: 999px;
+    border: 0;
+    background: var(--primary-color);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #0005;
+    transition: background-color .2s ease, transform .2s ease;
+}
+#aside:hover{
+    background: #66c70c;
+    transform: scale(1.05);
+}
+#aside:focus-visible{
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+@media screen and (max-width: 966px) {
+    #aside{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        width: 52px;
+        height: 52px;
+        z-index: 1100;
+        font-size: 20px;
+    }
+    .float{
+        flex-direction: column;
+        width: 100%;
+    }
+    .transactionrecord,
+    .transactiondetails{
+        flex: none;
+        width: 100%;
+    }
+
+    #report-summary {
+        flex-wrap: wrap;
+    }
+
+    #report-summary .metricCard {
+        flex: 1 1 180px;
+    }
+
+    #report-filters .category {
+        flex-wrap: wrap;
+    }
+
+    .settingspage {
+        flex-wrap: wrap;
+    }
+
+    .settingspage .profile {
+        flex: 1 1 220px;
+        cursor: pointer;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .main,
+    .container,
+    .sectionDiv,
+    .float,
+    .transactionrecord,
+    .transactiondetails {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .container {
+        width: 100%;
+    }
+
+    .transaction {
+        flex-wrap: wrap;
+        gap: 12px;
+        overflow-x: auto;
+    }
+
+    .transactiondetails .smallnav,
+    .refundcontainer div,
+    .customercontainer div {
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .refundcontainer div,
+    .customercontainer div {
+        width: 100%;
+        margin: 0;
+    }
+
+    #report-filters .category {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    #report-filters .category input,
+    #report-filters .category select,
+    #report-filters .category button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .settingspage .profile {
+        flex-basis: 100%;
+    }
+}

@@ -1,0 +1,326 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif, Helvetica;
+}
+:root{
+    --primary-color: #79a822;
+    --secondary-color: #0f0524;
+    --text-color: #fff;
+    --bg-color: #40404be7;
+    --panel-bg-color: #342455cb;
+}
+body {
+    background-color: #653372;
+    min-height: 100vh;
+    min-width: 100%;
+    background: var(--bg-color);
+    color: var(--text-color);
+    transition: .5s ease-in-out;
+}
+header{
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 20px;
+}
+header button{
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+    border: none;
+    text-transform: capitalize;
+}
+.navigation button:hover{
+    transition: .4s ease;
+    background: #66c70c;
+}
+.logo{
+    font-size: 30px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.navigation{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 50%;
+}
+.navigation ul{
+    list-style: none;
+    display: flex;
+    gap: 24px;
+    width: 100%;
+}
+.navigation ul li{
+    text-decoration: none;
+    color: #fff;
+    margin-left: 20px;
+    font-size: 18px;
+    border-radius: 12px;
+    padding: 12px;
+    transition: .5s ease;
+}
+.navigation ul li:hover{
+    background: #79a822;
+}
+#notifications:hover{
+    background-color: #f0f0f0;
+}
+.main{
+    display: flex;
+    width: 100%;
+}
+.sidebar{
+    width: 20%;
+    height: 100vh auto;
+    background-color: var(--panel-bg-color);
+    padding: 20px;
+    border-radius: 12px;
+    color: var(--text-color);
+}
+.sidebar ul{
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 12px;
+    width: 100%;
+    height: auto;
+}
+.sidebar ul li{
+    margin: 20px 8px;
+    text-transform: capitalize;
+    padding: 14px 10px;
+    width: 100%;
+    border-radius: 8px;
+    transition: .5s ease;
+
+}
+.sidebar ul li:hover,
+.payment_buttons:hover{
+    background-color: #79a822;
+    color: #000;
+}
+.sidebar-content.active{
+    display: block;
+}
+.container{
+    flex: 1;
+    padding: 20px;
+}
+.sectionDiv,
+#settingshow{
+    display: none;
+    width: 100%;
+    height: auto;
+    padding: 20px;
+    margin: 20px 0;
+}
+.sectionDiv.active{
+    display: block;
+}
+.search-bar,
+.subtotal,
+.payment,
+.status,
+.metrics {
+    width: 100%;
+    margin: 20px 0;
+    display: flex;
+    background: #fff;
+    border-radius: 8px;
+}
+.subtotal,
+.payment,
+.status,
+.metrics{
+    background: #868291a2;
+    display: flex;
+    justify-content: space-between;
+    padding: 24px;
+}
+.subtotal span,
+.total,
+.metrics span{
+    color: rgb(2, 82, 2);
+    outline: #f0f0f0;
+    font-size: 24px;
+    font-weight: bold;
+}
+.metrics span{
+    color: #fff;
+}   
+.total{
+    text-transform: uppercase;
+    color: #fff;
+}
+.payment,
+.metrics{
+    background: transparent;
+    gap: 12px;
+}
+.payment .payment_buttons,
+.metricCard{
+    padding: 20px;
+    flex: 1;
+    border-radius: 12px;
+    outline: none;
+    border: none;
+    text-transform: capitalize;
+    background: #0f0524;
+    color: #fff;
+    font-size: 16px;
+    transition: all .3s ease;
+}
+.metricCard{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.status{
+    background: #036103ab;
+    text-align: center;
+}
+.statusText{
+    text-transform: capitalize;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+}
+.search-bar input{
+    width: 97%;
+    padding: 18px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    border: none;
+    outline: none;
+}
+.search-bar button{
+    flex: 1;
+    padding: 18px 10px;
+    border-radius: 8px;
+    border: none;
+    background-color: #79a822;
+    color: #fff;
+}
+.product-list{
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+}
+.product-item{
+    background-color: #ffffff3b;
+    color: #000;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+.products{
+    align-items: center;
+    width: 100%;
+    height: auto;
+    padding: 24px;
+    display: none;
+}
+.topnav{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+.recents{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    margin: 10px 0;
+}
+.recents h4{
+    margin: 10px 0;
+}
+.recents table{
+    width: 100%;
+    border-collapse: collapse;
+}
+.recents table thead,
+.recents table tbody{
+    background-color: #79a822;
+    border-bottom: 1px solid #000;
+}
+.recents table th,
+.recents table td{
+    padding: 12px;
+    text-align: left;
+}
+@media screen and (max-width: 966px) {
+    header{
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        margin-bottom:10px ;
+    }
+    .sidebar, 
+    .navigation ul{
+        display: none;
+    }
+    .navigation{
+        display: flex;
+        width: auto;
+        justify-content: space-between;
+    }
+    .navigation ul {
+        display: none;
+    }
+    .navigation ul.active{
+        display: block;
+        position: absolute;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        height: auto;
+        background-color: var(--panel-bg-color);
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+    .sidebar.active{
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: min(320px, 80vw);
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+        z-index: 1090;
+        background-color: var(--panel-bg-color);
+        transition: .5s ease-in-out;
+    }
+    .sidebar::before{
+        content: '';
+        width: 0;
+    }
+    .metrics{
+        width: 100%;
+        margin: 20px 0;
+        display: flex;
+        padding: 0;    
+    }
+    .metricCard{
+        width: 100%;
+        flex: 1;
+    }
+    .sectionDiv{
+        margin: 10px 0;
+    }
+    
+}
