@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 try:
     from ..realtime import emit_user_event
-    from ..services.stockmanagementservices import delete_stock, update_stock
+    from ..services.stockmanagementservices import delete_stock, list_stock_movements, update_stock
     from ..services.users import get_id
 except ImportError:
     from realtime import emit_user_event
-    from services.stockmanagementservices import delete_stock, update_stock
+    from services.stockmanagementservices import delete_stock, list_stock_movements, update_stock
     from services.users import get_id
 
 
@@ -18,6 +18,15 @@ class StockUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     value: float = Field(ge=0)
     price: float = Field(ge=0)
+
+
+@router.get("/movements")
+def get_stock_movements(
+    stock_id: int | None = Query(default=None, gt=0),
+    limit: int = Query(default=500, ge=1, le=10_000),
+    user_id: int = Depends(get_id),
+) -> list[dict]:
+    return list_stock_movements(user_id=user_id, stock_id=stock_id, limit=limit)
 
 
 @router.put("/{stock_id}")
