@@ -40,14 +40,25 @@ def create_purchase(
         if existing:
             return _purchase_record(existing)
 
+        before_row = cursor.execute(
+            """
+            SELECT weight_kg FROM Stock
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
+            """,
+            (stock_id, user_id),
+        ).fetchone()
+        if before_row is None:
+            raise LookupError("Stock item was not found.")
+        quantity_before = float(before_row[0])
+        quantity_after = quantity_before + quantity
         cursor.execute(
             """
-            UPDATE Stock SET weight_kg = weight_kg + ?
-            WHERE stock_id = ? AND user_id = ?
+            UPDATE Stock SET weight_kg = ?
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
             """,
-            (quantity, stock_id, user_id),
+            (quantity_after, stock_id, user_id),
         )
-        if cursor.rowcount == 0:
+        if cursor.rowcount != 1:
             raise LookupError("Stock item was not found.")
 
         total = round(quantity * unit_cost, 2)
@@ -68,13 +79,23 @@ def create_purchase(
                 total,
             ),
         )
+        purchase_id = int(cursor.lastrowid)
+        cursor.execute(
+            """
+            INSERT INTO StockMovements(
+                user_id, stock_id, movement_type, quantity_delta,
+                quantity_before, quantity_after, reference_type, reference_id, notes
+            ) VALUES (?, ?, 'stock_in', ?, ?, ?, 'purchase', ?, 'Stock added by recorded purchase')
+            """,
+            (user_id, stock_id, quantity, quantity_before, quantity_after, str(purchase_id)),
+        )
         record = cursor.execute(
             """
             SELECT purchase_id, stock_id, supplier, quantity_kg, unit_cost_ksh,
                    total_ksh, created_at
             FROM Purchases WHERE purchase_id = ?
             """,
-            (cursor.lastrowid,),
+            (purchase_id,),
         ).fetchone()
         return _purchase_record(record)
 
