@@ -20,6 +20,7 @@ let transactions = [];
 let settings = {};
 let pendingSale;
 let transactionKind = 'all';
+let selectedTransaction;
 let stopRealtime;
 
 const byId = id => document.getElementById(id);
@@ -221,9 +222,66 @@ function renderTransactions() {
 }
 
 function showTransaction(transaction) {
+    selectedTransaction = transaction;
     byId('transaction-detail-status').textContent = transaction.status;
     byId('transaction-detail-total').textContent = money(transaction.amount);
     byId('transaction-detail-paid').textContent = money(transaction.paid);
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    })[character]);
+}
+
+function printSelectedTransaction() {
+    if (!selectedTransaction) {
+        transactionMessage.textContent = 'Select a transaction before printing.';
+        return;
+    }
+    const printWindow = window.open('', '_blank', 'width=520,height=720');
+    if (!printWindow) {
+        transactionMessage.textContent = 'Allow pop-ups to print this receipt.';
+        return;
+    }
+    const items = Array.isArray(selectedTransaction.items) ? selectedTransaction.items : [];
+    const rows = items.map(item => {
+        const stock = stocks.find(entry => String(entry.stock_id) === String(item.stock_id));
+        const name = item.name || stock?.name || 'Stock item';
+        const quantity = Number(item.quantity || 0);
+        const unitPrice = Number(item.unit_price ?? item.unit_cost ?? 0);
+        const total = Number(item.total || 0);
+        return '<tr>' +
+            '<td>' + escapeHtml(name) + '</td>' +
+            '<td>' + quantity.toFixed(3) + '</td>' +
+            '<td>' + money(unitPrice) + '</td>' +
+            '<td>' + money(total) + '</td>' +
+            '</tr>';
+    }).join('');
+    printWindow.document.open();
+    printWindow.document.write(
+        '<!doctype html><html><head><meta charset="utf-8"><title>POS receipt</title>' +
+        '<style>body{font:14px Arial,sans-serif;padding:24px;color:#111}h1{text-align:center}' +
+        'table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:8px 4px;' +
+        'border-bottom:1px solid #ddd;text-align:left}.total{font-weight:bold;text-align:right;' +
+        'margin-top:20px}</style></head><body>' +
+        '<h1>Receipt</h1><p>Reference: ' + escapeHtml(selectedTransaction.id) + '</p>' +
+        '<p>Date: ' + escapeHtml(selectedTransaction.created_at) + '</p>' +
+        '<p>Type: ' + escapeHtml(selectedTransaction.type) + '</p>' +
+        '<table><thead><tr><th>Item</th><th>Qty</th><th>Unit price/cost</th><th>Total</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="total">Total: ' + escapeHtml(money(selectedTransaction.amount)) + '</p>' +
+        '<p>Paid/recorded: ' + escapeHtml(money(selectedTransaction.paid)) + '</p>' +
+        '<p>Payment: ' + escapeHtml(selectedTransaction.method || '—') + '</p>' +
+        '</body></html>'
+    );
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
 }
 
 function renderReport(report) {
@@ -905,6 +963,12 @@ function installHandlers() {
     byId('purchases').addEventListener('click', () => setTransactionKind('purchase'));
     byId('transaction-search').addEventListener('input', renderTransactions);
     byId('transaction-date').addEventListener('change', renderTransactions);
+    byId('print').addEventListener('click', printSelectedTransaction);
+    byId('edit').addEventListener('click', () => {
+        transactionMessage.textContent = selectedTransaction
+            ? 'Saved transaction records are locked to protect the audit trail. Record a correcting transaction instead.'
+            : 'Select a transaction first.';
+    });
     byId('product-search').addEventListener('input', renderProductCards);
     document.querySelector('.search-bar input[placeholder="search stock name or barcode"]')
         .addEventListener('input', event => {
