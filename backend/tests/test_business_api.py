@@ -74,6 +74,22 @@ class BusinessApiTests(unittest.TestCase):
 
         stock_after_sale = self.client.get("/api/stocks", headers=self.headers)
         self.assertEqual(stock_after_sale.json()[0]["value"], 3.75)
+        movements = self.client.get(
+            f"/api/stocks/movements?stock_id={stock.json()['stock_id']}",
+            headers=self.headers,
+        )
+        self.assertEqual(movements.status_code, 200)
+        self.assertEqual(
+            {movement["movement_type"] for movement in movements.json()},
+            {"stock_in", "sale_out"},
+        )
+        sale_movement = next(
+            movement for movement in movements.json()
+            if movement["movement_type"] == "sale_out"
+        )
+        self.assertEqual(sale_movement["quantity_before"], 5)
+        self.assertEqual(sale_movement["quantity_after"], 3.75)
+        self.assertEqual(sale_movement["quantity_delta"], -1.25)
         report = self.client.get("/api/reports", headers=self.headers)
         self.assertEqual(report.json()["summary"]["transactions"], 1)
         self.assertEqual(report.json()["summary"]["revenue"], 125)
@@ -100,6 +116,17 @@ class BusinessApiTests(unittest.TestCase):
         self.assertEqual(purchase.status_code, 201)
         quantity = self.client.get("/api/stocks", headers=self.headers).json()[0]["value"]
         self.assertEqual(quantity, 5)
+        purchase_movements = self.client.get(
+            f"/api/stocks/movements?stock_id={stock['stock_id']}",
+            headers=self.headers,
+        ).json()
+        purchase_movement = next(
+            movement for movement in purchase_movements
+            if movement["reference_type"] == "purchase"
+        )
+        self.assertEqual(purchase_movement["quantity_before"], 2)
+        self.assertEqual(purchase_movement["quantity_after"], 5)
+        self.assertEqual(purchase_movement["quantity_delta"], 3)
 
         settings = self.client.put(
             "/api/settings",
@@ -123,6 +150,10 @@ class BusinessApiTests(unittest.TestCase):
         other_stock = self.client.get("/api/stocks", headers=other_headers)
         self.assertEqual(other_stock.status_code, 200)
         self.assertEqual(other_stock.json(), [])
+        self.assertEqual(
+            self.client.get("/api/stocks/movements", headers=other_headers).json(),
+            [],
+        )
 
     def test_socket_connections_require_a_live_bearer_session(self) -> None:
         token = self.headers["Authorization"].split(" ", 1)[1]
