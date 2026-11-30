@@ -138,31 +138,37 @@ def list_stock_movements(
         cursor = client.cursor()
         ensure_business_schema(cursor)
         query = """
-            SELECT movement_id, stock_id, movement_type, quantity_delta,
-                   quantity_before, quantity_after, reference_type,
-                   reference_id, notes, created_at
-            FROM StockMovements
-            WHERE user_id = ?
+            SELECT movement.movement_id, movement.stock_id, stock.name,
+                   movement.movement_type, movement.quantity_delta,
+                   movement.quantity_before, movement.quantity_after,
+                   movement.reference_type, movement.reference_id,
+                   movement.notes, movement.created_at
+            FROM StockMovements AS movement
+            JOIN Stock AS stock
+              ON stock.stock_id = movement.stock_id
+             AND stock.user_id = movement.user_id
+            WHERE movement.user_id = ?
         """
         parameters: list[Any] = [user_id]
         if stock_id is not None:
-            query += " AND stock_id = ?"
+            query += " AND movement.stock_id = ?"
             parameters.append(stock_id)
-        query += " ORDER BY created_at DESC, movement_id DESC LIMIT ?"
+        query += " ORDER BY movement.created_at DESC, movement.movement_id DESC LIMIT ?"
         parameters.append(limit)
         rows = cursor.execute(query, parameters).fetchall()
     return [
         {
             "movement_id": int(row[0]),
             "stock_id": int(row[1]),
-            "movement_type": row[2],
-            "quantity_delta": float(row[3]),
-            "quantity_before": float(row[4]),
-            "quantity_after": float(row[5]),
-            "reference_type": row[6],
-            "reference_id": row[7],
-            "notes": row[8],
-            "created_at": row[9],
+            "stock_name": row[2],
+            "movement_type": row[3],
+            "quantity_delta": float(row[4]),
+            "quantity_before": float(row[5]),
+            "quantity_after": float(row[6]),
+            "reference_type": row[7],
+            "reference_id": row[8],
+            "notes": row[9],
+            "created_at": row[10],
         }
         for row in rows
     ]
