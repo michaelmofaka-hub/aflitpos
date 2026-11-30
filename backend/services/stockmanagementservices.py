@@ -26,19 +26,39 @@ def update_stock(
     with database_client() as client:
         cursor = client.cursor()
         ensure_business_schema(cursor)
+        previous = cursor.execute(
+            """
+            SELECT weight_kg FROM Stock
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
+            """,
+            (stock_id, user_id),
+        ).fetchone()
+        if previous is None:
+            raise LookupError("Stock item was not found.")
+        quantity_before = float(previous[0])
         cursor.execute(
             """
             UPDATE Stock SET name = ?, weight_kg = ?, price_ksh = ?
-            WHERE stock_id = ? AND user_id = ?
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
             """,
             (name, value, price, stock_id, user_id),
         )
-        if cursor.rowcount == 0:
-            raise LookupError("Stock item was not found.")
+        quantity_delta = value - quantity_before
+        if abs(quantity_delta) > 1e-9:
+            movement_type = "adjustment_in" if quantity_delta > 0 else "adjustment_out"
+            cursor.execute(
+                """
+                INSERT INTO StockMovements(
+                    user_id, stock_id, movement_type, quantity_delta,
+                    quantity_before, quantity_after, reference_type, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, 'manual_adjustment', 'Quantity edited in stock management')
+                """,
+                (user_id, stock_id, movement_type, quantity_delta, quantity_before, value),
+            )
         row = cursor.execute(
             """
             SELECT stock_id, name, weight_kg, price_ksh
-            FROM Stock WHERE stock_id = ? AND user_id = ?
+            FROM Stock WHERE stock_id = ? AND user_id = ? AND is_active = 1
             """,
             (stock_id, user_id),
         ).fetchone()
@@ -69,12 +89,32 @@ def delete_stock(*, user_id: int, stock_id: int) -> None:
         ).fetchone()
         if referenced:
             raise ValueError("Stock with transaction history cannot be deleted.")
+        current = cursor.execute(
+            """
+            SELECT weight_kg FROM Stock
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
+            """,
+            (stock_id, user_id),
+        ).fetchone()
+        if current is None:
+            raise LookupError("Stock item was not found.")
+        quantity = float(current[0])
         cursor.execute(
-            "DELETE FROM Stock WHERE stock_id = ? AND user_id = ?",
+            """
+            UPDATE Stock SET is_active = 0
+            WHERE stock_id = ? AND user_id = ? AND is_active = 1
+            """,
             (stock_id, user_id),
         )
-        if cursor.rowcount == 0:
-            raise LookupError("Stock item was not found.")
+        cursor.execute(
+            """
+            INSERT INTO StockMovements(
+                user_id, stock_id, movement_type, quantity_delta,
+                quantity_before, quantity_after, reference_type, notes
+            ) VALUES (?, ?, 'archived', 0, ?, ?, 'stock_archive', 'Stock item archived; transaction history retained')
+            """,
+            (user_id, stock_id, quantity, quantity),
+        )
 
 
 def get_stock_by_user(user_id: int) -> list[dict[str, Any]]:
