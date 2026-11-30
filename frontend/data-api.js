@@ -8,7 +8,11 @@ import {
     updateQueuedMutation,
 } from './offline-store.js';
 
-export const API_BASE = window.POS_API_BASE || 'http://127.0.0.1:8000';
+const DEFAULT_API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://127.0.0.1:8000'
+    : 'https://aflitpos.onrender.com';
+
+export const API_BASE = window.POS_API_BASE || DEFAULT_API_BASE;
 
 export class HttpError extends Error {
     constructor(message, status) {
