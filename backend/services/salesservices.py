@@ -87,7 +87,7 @@ def create_cash_sale(
             stock = cursor.execute(
                 """
                 SELECT name, weight_kg FROM Stock
-                WHERE stock_id = ? AND user_id = ?
+                WHERE stock_id = ? AND user_id = ? AND is_active = 1
                 """,
                 (stock_id, user_id),
             ).fetchone()
