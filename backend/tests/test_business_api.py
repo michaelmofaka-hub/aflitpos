@@ -289,6 +289,17 @@ class BusinessApiTests(unittest.TestCase):
         )
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.json()["value"], 0)
+        movements = self.client.get(
+            f"/api/stocks/movements?stock_id={stock['stock_id']}",
+            headers=self.headers,
+        ).json()
+        adjustment = next(
+            movement for movement in movements
+            if movement["movement_type"] == "adjustment_out"
+        )
+        self.assertEqual(adjustment["quantity_before"], 1)
+        self.assertEqual(adjustment["quantity_after"], 0)
+        self.assertEqual(adjustment["quantity_delta"], -1)
 
 
 if __name__ == "__main__":
