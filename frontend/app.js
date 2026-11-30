@@ -129,9 +129,15 @@ loginForm.addEventListener('submit', async event => {
     }
 });
 
+const recoveryNotice = document.createElement('p');
+recoveryNotice.setAttribute('role', 'status');
+recoveryNotice.setAttribute('aria-live', 'polite');
+forgotForm.appendChild(recoveryNotice);
+
 forgotForm.addEventListener('submit', event => {
     event.preventDefault();
-    forgotForm.querySelector('.submit').disabled = true;
+    recoveryNotice.textContent =
+        'Password recovery is not available yet. Please contact the shop system administrator for account assistance.';
 });
 
 userSection.style.display = 'none';
