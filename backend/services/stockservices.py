@@ -58,7 +58,16 @@ def create_stock(
             """,
             (user_id, name, value, price, client_id),
         )
-        stock_id = cursor.lastrowid
+        stock_id = int(cursor.lastrowid)
+        cursor.execute(
+            """
+            INSERT INTO StockMovements(
+                user_id, stock_id, movement_type, quantity_delta,
+                quantity_before, quantity_after, reference_type, notes
+            ) VALUES (?, ?, 'stock_in', ?, 0, ?, 'stock_creation', 'Initial stock added')
+            """,
+            (user_id, stock_id, value, value),
+        )
 
     return {
         "stock_id": stock_id,
@@ -77,7 +86,7 @@ def list_stock(user_id: int) -> list[dict[str, int | str | float]]:
             """
             SELECT stock_id, user_id, name, weight_kg, price_ksh
             FROM Stock
-            WHERE user_id = ?
+            WHERE user_id = ? AND is_active = 1
             ORDER BY stock_id DESC
             """,
             (user_id,),
