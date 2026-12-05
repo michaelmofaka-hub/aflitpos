@@ -179,6 +179,7 @@ function renderStocks() {
     updateProductOptions();
     renderProductCards();
     renderDashboard();
+    renderNotifications();
 }
 
 function renderProductCards() {
@@ -228,6 +229,65 @@ function renderDashboard(summary) {
         });
         recent.appendChild(row);
     });
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const list = byId('notification-list');
+    const total = byId('notification-alert-total');
+    const summary = byId('notification-summary-message');
+    const badge = byId('notification-count');
+    if (!list || !total || !summary || !badge) return;
+
+    const unavailable = stocks.filter(stock => Number(stock.value) <= 0);
+    total.textContent = String(unavailable.length);
+    summary.textContent = unavailable.length
+        ? `${unavailable.length} item(s) are currently out of stock.`
+        : userId ? 'No out-of-stock items at the moment.' : 'Sign in to view your business notifications.';
+    badge.textContent = String(unavailable.length);
+    badge.hidden = unavailable.length === 0;
+
+    list.replaceChildren();
+    if (!userId) {
+        const empty = document.createElement('p');
+        empty.className = 'notification-empty';
+        empty.textContent = 'Sign in to load notifications.';
+        list.appendChild(empty);
+        return;
+    }
+
+    unavailable.forEach(stock => {
+        const card = document.createElement('article');
+        card.className = 'notification-item notification-alert';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Stock unavailable';
+        const message = document.createElement('p');
+        message.textContent = `${stock.name} has reached zero quantity. Restock it before accepting another sale.`;
+        const meta = document.createElement('span');
+        meta.textContent = 'Inventory alert';
+        card.append(heading, message, meta);
+        list.appendChild(card);
+    });
+
+    sales.slice(0, 8).forEach(sale => {
+        const card = document.createElement('article');
+        card.className = 'notification-item notification-activity';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Sale recorded';
+        const message = document.createElement('p');
+        message.textContent = `Sale #${sale.sale_id || sale.client_id || 'local'} · ${money(sale.total)}`;
+        const meta = document.createElement('span');
+        meta.textContent = sale.created_at ? new Date(sale.created_at).toLocaleString() : 'Recent activity';
+        card.append(heading, message, meta);
+        list.appendChild(card);
+    });
+
+    if (!list.children.length) {
+        const empty = document.createElement('p');
+        empty.className = 'notification-empty';
+        empty.textContent = 'You are all caught up. New stock alerts and sales activity will appear here.';
+        list.appendChild(empty);
+    }
 }
 
 function renderTransactions() {
@@ -1050,6 +1110,7 @@ export function initializePosData() {
         renderTransactions();
         applyShopProfile();
         renderReport(localReport());
+        renderNotifications();
         byId('transaction-detail-status').textContent = '—';
         byId('transaction-detail-total').textContent = '—';
         byId('transaction-detail-paid').textContent = '—';
