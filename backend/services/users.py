@@ -8,9 +8,9 @@ from typing import Any
 from fastapi import Header, HTTPException, status
 
 try:
-    from ..database import database_client
+    from ..database import database_client, using_postgres
 except ImportError:
-    from database import database_client
+    from database import database_client, using_postgres
 
 
 PBKDF2_ITERATIONS = 600_000
@@ -18,32 +18,48 @@ SESSION_TTL_SECONDS = 8 * 60 * 60
 INVALID_CREDENTIALS = "Invalid email or password"
 
 
-def _ensure_users_table(cursor: sqlite3.Cursor) -> None:
-    cursor.execute(
-        """
-        CREATE TABLE IF NOT EXISTS Users(
-            user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            password TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE
-        )
-        """
-    )
+def _ensure_users_table(cursor) -> None:
+    if using_postgres():
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS Users(
+                user_id BIGSERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                password TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE
+            )
+        """)
+    else:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS Users(
+                user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                password TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE
+            )
+        """)
 
 
-def _ensure_sessions_table(cursor: sqlite3.Cursor) -> None:
+def _ensure_sessions_table(cursor) -> None:
     _ensure_users_table(cursor)
-    cursor.execute(
-        """
-        CREATE TABLE IF NOT EXISTS UserSessions(
-            session_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            token_hash TEXT NOT NULL UNIQUE,
-            expires_at INTEGER NOT NULL,
-            FOREIGN KEY(user_id) REFERENCES Users(user_id)
-        )
-        """
-    )
+    if using_postgres():
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS UserSessions(
+                session_id BIGSERIAL PRIMARY KEY,
+                user_id BIGINT NOT NULL REFERENCES Users(user_id) ON DELETE CASCADE,
+                token_hash TEXT NOT NULL UNIQUE,
+                expires_at BIGINT NOT NULL
+            )
+        """)
+    else:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS UserSessions(
+                session_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                expires_at INTEGER NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES Users(user_id)
+            )
+        """)
 
 
 def _create_session(user_id: int) -> tuple[str, int]:
@@ -195,8 +211,10 @@ def create_user(name: str, password: str, email: str) -> dict[str, Any]:
                 "INSERT INTO Users(name, password, email) VALUES(?, ?, ?)",
                 (name, hash_password(password), email),
             )
-        except sqlite3.IntegrityError as exc:
-            raise ValueError("A user with this email already exists") from exc
+        except Exception as exc:
+            if isinstance(exc, sqlite3.IntegrityError) or exc.__class__.__name__ == "UniqueViolation":
+                raise ValueError("A user with this email already exists") from exc
+            raise
         user_id = cursor.lastrowid
         client.commit()
 
