@@ -3,6 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 import socketio
 
 try:
+    from .database import database_client, using_postgres
+except ImportError:
+    from database import database_client, using_postgres
+
+try:
     from .realtime import sio
     from .routes.purchaseroutes import router as purchaseroutes
     from .routes.reportroutes import router as reportroutes
@@ -41,8 +46,20 @@ http_app.include_router(reportroutes)
 
 @http_app.get("/")
 def health_check():
+    return {"status": "ok"}
+
+
+@http_app.get("/health/database")
+def database_health_check():
+    with database_client() as client:
+        cursor = client.cursor()
+        cursor.execute("SELECT 1")
+        row = cursor.fetchone()
+    if row is None or int(row[0]) != 1:
+        raise RuntimeError("Database health check failed")
     return {
-        "status": "ok"
+        "status": "ok",
+        "database": "postgresql" if using_postgres() else "sqlite",
     }
 
 
