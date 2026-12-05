@@ -34,6 +34,13 @@ document.querySelectorAll('.navigation > ul > li').forEach(item => {
     });
 });
 
+const notificationButton = document.getElementById('notifications');
+notificationButton.addEventListener('click', () => {
+    const notificationNav = document.querySelector('.sidebar-content[data-target="#notifications"]');
+    if (notificationNav) activateSection(notificationNav);
+    closeNavigationPanels();
+});
+
 const activeSection = document.querySelector('.sidebar-content.active') || sidebarItems[0];
 if (activeSection) activateSection(activeSection);
 
@@ -43,8 +50,13 @@ const loginForm = document.getElementById('user_container_login');
 const forgotForm = document.getElementById('form_forgot');
 const accountButton = document.getElementById('account');
 
+function setAuthVisible(visible) {
+    userSection.style.display = visible ? 'flex' : 'none';
+    document.body.classList.toggle('auth-open', visible);
+}
+
 function showLogin() {
-    userSection.style.display = 'flex';
+    setAuthVisible(true);
     signupForm.style.display = 'none';
     loginForm.style.display = 'flex';
     forgotForm.style.display = 'none';
@@ -121,6 +133,7 @@ loginForm.addEventListener('submit', async event => {
         accountButton.textContent = 'sign out';
         message.textContent = `Welcome, ${data.name}.`;
         loginForm.reset();
+        setAuthVisible(false);
         document.dispatchEvent(new Event('pos:authenticated'));
     } catch (error) {
         message.textContent = error instanceof Error ? error.message : 'Login failed.';
