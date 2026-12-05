@@ -20,6 +20,42 @@ function closeNavigationPanels() {
     document.querySelector('.sidebar').classList.remove('active');
 }
 
+const menuButton = document.getElementById('menu');
+const headerMenu = document.querySelector('.navigation > ul');
+
+if (menuButton && headerMenu) {
+    menuButton.setAttribute('aria-controls', 'header-navigation');
+    menuButton.setAttribute('aria-expanded', 'false');
+    headerMenu.id = 'header-navigation';
+
+    menuButton.addEventListener('click', event => {
+        event.stopPropagation();
+        const isOpen = headerMenu.classList.toggle('active');
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    headerMenu.addEventListener('click', event => {
+        if (event.target.closest('.nav-link')) {
+            headerMenu.classList.remove('active');
+            menuButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    document.addEventListener('click', event => {
+        if (!event.target.closest('.navigation')) {
+            headerMenu.classList.remove('active');
+            menuButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 966) {
+            headerMenu.classList.remove('active');
+            menuButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
+
 sidebarItems.forEach(item => {
     item.addEventListener('click', () => {
         activateSection(item);
