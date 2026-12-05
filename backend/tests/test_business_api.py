@@ -96,6 +96,79 @@ class BusinessApiTests(unittest.TestCase):
         dashboard = self.client.get("/api/dashboard", headers=self.headers)
         self.assertEqual(dashboard.json()["sales_count"], 1)
 
+    def test_reused_client_ids_reject_different_sale_and_purchase_payloads(self) -> None:
+        stock = self.client.post(
+            "/api/stocks",
+            headers=self.headers,
+            json={"client_id": "idempotency-stock", "name": "Sugar", "value": 10, "price": 20},
+        ).json()
+
+        sale_payload = {
+            "client_id": "same-sale-key",
+            "items": [{"stock_id": stock["stock_id"], "quantity": 1, "unit_price": 20}],
+            "amount_paid": 20,
+        }
+        first_sale = self.client.post("/api/sales", headers=self.headers, json=sale_payload)
+        self.assertEqual(first_sale.status_code, 201)
+        changed_sale = {
+            **sale_payload,
+            "items": [{"stock_id": stock["stock_id"], "quantity": 2, "unit_price": 20}],
+            "amount_paid": 40,
+        }
+        conflict_sale = self.client.post("/api/sales", headers=self.headers, json=changed_sale)
+        self.assertEqual(conflict_sale.status_code, 422)
+        self.assertIn("already used", conflict_sale.json()["detail"])
+
+        purchase_payload = {
+            "client_id": "same-purchase-key",
+            "stock_id": stock["stock_id"],
+            "supplier": "Supplier A",
+            "quantity": 2,
+            "unit_cost": 10,
+        }
+        first_purchase = self.client.post(
+            "/api/purchases", headers=self.headers, json=purchase_payload
+        )
+        self.assertEqual(first_purchase.status_code, 201)
+        changed_purchase = {**purchase_payload, "quantity": 3}
+        conflict_purchase = self.client.post(
+            "/api/purchases", headers=self.headers, json=changed_purchase
+        )
+        self.assertEqual(conflict_purchase.status_code, 422)
+        self.assertIn("already used", conflict_purchase.json()["detail"])
+
+        # Rejected retries must not apply a second stock movement.
+        current_stock = self.client.get("/api/stocks", headers=self.headers).json()[0]
+        self.assertEqual(current_stock["value"], 11)
+
+    def test_dashboard_excludes_archived_stock(self) -> None:
+        stock = self.client.post(
+            "/api/stocks",
+            headers=self.headers,
+            json={"client_id": "dashboard-stock", "name": "Tea", "value": 4, "price": 15},
+        ).json()
+        archive = self.client.delete(
+            f"/api/stocks/{stock['stock_id']}", headers=self.headers
+        )
+        self.assertEqual(archive.status_code, 200)
+
+        dashboard = self.client.get("/api/dashboard", headers=self.headers)
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertEqual(dashboard.json()["products_count"], 0)
+        self.assertEqual(dashboard.json()["quantity_kg"], 0)
+
+    def test_authentication_rejects_bad_password_and_revokes_logout_session(self) -> None:
+        bad_login = self.client.post(
+            "/users/login/",
+            json={"email": "shop@example.com", "password": "incorrect-password"},
+        )
+        self.assertEqual(bad_login.status_code, 401)
+
+        logout = self.client.post("/users/logout/", headers=self.headers)
+        self.assertEqual(logout.status_code, 200)
+        protected = self.client.get("/api/stocks", headers=self.headers)
+        self.assertEqual(protected.status_code, 401)
+
     def test_settings_purchases_and_user_isolation(self) -> None:
         stock = self.client.post(
             "/api/stocks",
