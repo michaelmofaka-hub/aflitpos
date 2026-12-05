@@ -25,7 +25,7 @@ def dashboard_summary(user_id: int) -> dict[str, Any]:
         stock = cursor.execute(
             """
             SELECT COUNT(*), COALESCE(SUM(weight_kg), 0)
-            FROM Stock WHERE user_id = ?
+            FROM Stock WHERE user_id = ? AND is_active = 1
             """,
             (user_id,),
         ).fetchone()
