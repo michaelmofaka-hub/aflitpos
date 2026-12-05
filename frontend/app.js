@@ -36,7 +36,7 @@ document.querySelectorAll('.navigation > ul > li').forEach(item => {
 
 const notificationButton = document.getElementById('notifications');
 notificationButton.addEventListener('click', () => {
-    const notificationNav = document.querySelector('.sidebar-content[data-target="#notifications"]');
+    const notificationNav = document.querySelector('.sidebar-content[data-target="#notification-center"]');
     if (notificationNav) activateSection(notificationNav);
     closeNavigationPanels();
 });
@@ -153,5 +153,5 @@ forgotForm.addEventListener('submit', event => {
         'Password recovery is not available yet. Please contact the shop system administrator for account assistance.';
 });
 
-userSection.style.display = 'none';
+setAuthVisible(false);
 initializePosData();
