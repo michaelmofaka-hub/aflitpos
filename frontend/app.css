@@ -184,3 +184,693 @@
 .transaction{
     margin: 20px 0;
 }
+
+/* Aflit POS — welcoming visual refinement.
+   Keep the project's existing font stack and existing Font Awesome icons. */
+:root {
+    --primary-color: #668b3b;
+    --secondary-color: #263b2d;
+    --text-color: #26352b;
+    --bg-color: #f6f5ef;
+    --panel-bg-color: #fffefa;
+    --aflit-border: #e6e5dc;
+    --aflit-muted: #737c70;
+    --aflit-soft-green: #edf3e7;
+    --aflit-shadow: 0 8px 24px rgba(39, 53, 40, .06);
+}
+
+html {
+    background: var(--bg-color);
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg-color);
+    color: var(--text-color);
+    min-width: 320px;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    align-items: center;
+    gap: 18px;
+    padding: 14px clamp(16px, 3vw, 34px);
+    background: rgba(255, 254, 250, .96);
+    border-bottom: 1px solid var(--aflit-border);
+    backdrop-filter: blur(12px);
+}
+
+.logo {
+    color: var(--secondary-color);
+    font-size: 25px;
+    letter-spacing: -.7px;
+}
+
+.navigation {
+    width: auto;
+    gap: 10px;
+}
+
+.navigation ul {
+    align-items: center;
+    gap: 4px;
+}
+
+.navigation ul li {
+    margin: 0;
+    padding: 10px 13px;
+    color: #4e5d50;
+    font-size: 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.navigation ul li:hover,
+.navigation ul li:focus-visible {
+    background: var(--aflit-soft-green);
+    color: var(--secondary-color);
+}
+
+header button,
+.navigation button,
+.topnav button,
+.buttondiv button,
+.buttonsection button,
+.category button,
+#settingshow button,
+.catalogue button,
+#aside {
+    background: var(--primary-color);
+    color: #fff;
+    border: 1px solid var(--primary-color);
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+header button:hover,
+.navigation button:hover,
+.topnav button:hover,
+.buttondiv button:hover,
+.buttonsection button:hover,
+.category button:hover,
+.catalogue button:hover {
+    background: #557832;
+    border-color: #557832;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid rgba(102, 139, 59, .24);
+    outline-offset: 2px;
+}
+
+#sync-status {
+    color: var(--aflit-muted);
+    font-size: 12px;
+}
+
+.main {
+    align-items: flex-start;
+    min-height: calc(100vh - 68px);
+}
+
+.sidebar {
+    position: sticky;
+    top: 68px;
+    align-self: flex-start;
+    width: 218px;
+    min-width: 218px;
+    height: calc(100vh - 68px);
+    padding: 22px 14px;
+    overflow-y: auto;
+    background: var(--panel-bg-color);
+    border-right: 1px solid var(--aflit-border);
+    border-radius: 0;
+    color: var(--text-color);
+}
+
+.sidebar ul {
+    gap: 5px;
+    padding: 0;
+}
+
+.sidebar ul li {
+    margin: 0;
+    padding: 12px 14px;
+    color: #5d685d;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.sidebar ul li:hover,
+.sidebar-content.active {
+    background: var(--aflit-soft-green);
+    color: var(--secondary-color);
+}
+
+.container {
+    min-width: 0;
+    padding: clamp(14px, 2.5vw, 30px);
+}
+
+.sectionDiv {
+    padding: 0;
+    margin: 8px 0 28px;
+}
+
+.sectionDiv h1,
+.sectionDiv h2,
+.sectionDiv h3,
+.sectionDiv h4 {
+    color: var(--secondary-color);
+    letter-spacing: -.25px;
+}
+
+.sectionDiv p,
+.sectionDiv label,
+.sectionDiv span {
+    line-height: 1.5;
+}
+
+.metrics {
+    gap: 14px;
+    margin: 14px 0;
+    padding: 0;
+    background: transparent;
+}
+
+.metricCard,
+.minicard,
+.transactionrecord,
+.transactiondetails,
+.refundsummary,
+.profile,
+.vendorscontainer,
+.flexdiv,
+.recents,
+.product-item,
+.item,
+.transaction {
+    background: var(--panel-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--aflit-border);
+    border-radius: 13px;
+    box-shadow: var(--aflit-shadow);
+}
+
+.metricCard {
+    min-width: 0;
+    gap: 8px;
+    padding: 20px;
+    background: var(--panel-bg-color);
+    color: var(--text-color);
+}
+
+.metricCard p,
+.minicard p {
+    color: var(--aflit-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.metricCard span,
+.minicard span {
+    color: var(--secondary-color);
+    font-size: clamp(22px, 2vw, 29px);
+    font-weight: 700;
+}
+
+.minicard {
+    padding: 18px;
+    background: var(--panel-bg-color);
+}
+
+.topnav,
+.topbar,
+.topdiv,
+.smallnav {
+    gap: 12px;
+}
+
+.topdiv {
+    margin: 8px 0 18px;
+}
+
+.topdiv span {
+    color: var(--aflit-muted);
+    font-size: 14px;
+}
+
+.topnav button,
+.buttondiv button,
+.buttonsection button,
+.category button,
+#settingshow button {
+    padding: 10px 15px;
+    font-size: 14px;
+}
+
+.search-bar,
+.searchsection,
+.search-bar input,
+.searchsection input {
+    background: var(--panel-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--aflit-border);
+    border-radius: 10px;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    margin: 16px 0;
+    box-shadow: none;
+}
+
+.search-bar input,
+.searchsection input {
+    min-width: 0;
+    padding: 12px 14px;
+    color: var(--text-color);
+}
+
+input,
+select,
+textarea {
+    max-width: 100%;
+    color: var(--text-color);
+    background-color: #fffefa;
+    border: 1px solid #dcded4;
+    border-radius: 9px;
+    font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #92998e;
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+.recents {
+    display: block;
+    margin: 18px 0;
+    padding: 18px;
+    overflow-x: auto;
+}
+
+.recents h4 {
+    margin: 0 0 12px;
+}
+
+.recents table {
+    min-width: 520px;
+    background: transparent;
+}
+
+.recents table thead,
+.recents table tbody {
+    background: transparent;
+}
+
+.recents table thead {
+    color: #687267;
+    border-bottom: 1px solid var(--aflit-border);
+}
+
+.recents table th {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.recents table td {
+    color: #39483b;
+    border-bottom: 1px solid #eeeee8;
+}
+
+.transactionrecord {
+    padding: 18px;
+    overflow-x: auto;
+}
+
+.transaction {
+    padding: 16px;
+    background: #fbfbf7;
+    box-shadow: none;
+}
+
+.transactiondetails,
+.refundsummary {
+    padding: 18px;
+    background: var(--panel-bg-color);
+}
+
+.transactiondetails span,
+.smallnav span,
+.refundcontainer div span {
+    background: var(--aflit-soft-green);
+    color: #405b36;
+}
+
+.refundsummary {
+    border-color: #eadfd5;
+    background: #fbf7f1;
+}
+
+.stockcount {
+    gap: 14px;
+    margin: 16px 0;
+}
+
+.minidiv {
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.minidiv .stockstatus {
+    padding: 7px 12px;
+    background: #efefe8;
+    color: #5c6859;
+    cursor: pointer;
+}
+
+.stockstatus.active,
+.stockstatus:hover {
+    background: var(--aflit-soft-green);
+    color: var(--secondary-color);
+}
+
+.flexdiv {
+    padding: 14px;
+}
+
+.item {
+    padding: 15px;
+    box-shadow: none;
+}
+
+.profile {
+    padding: 18px;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.profile:hover {
+    background: var(--aflit-soft-green);
+}
+
+#aside {
+    box-shadow: 0 5px 16px rgba(39, 53, 40, .16);
+}
+
+.status {
+    padding: 16px;
+    background: #edf4e8;
+    color: #365b31;
+    border: 1px solid #dce9d4;
+    border-radius: 10px;
+}
+
+.statusText {
+    color: #365b31;
+}
+
+.payment {
+    padding: 18px;
+    background: var(--panel-bg-color);
+    border: 1px solid var(--aflit-border);
+    border-radius: 13px;
+    box-shadow: var(--aflit-shadow);
+}
+
+.payment .payment_buttons {
+    padding: 13px 16px;
+    background: var(--aflit-soft-green);
+    color: var(--secondary-color);
+    border: 1px solid #dce8d2;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.payment .payment_buttons:hover {
+    background: #dfead6;
+    color: var(--secondary-color);
+}
+
+.usersection {
+    width: min(460px, calc(100vw - 32px));
+    height: auto;
+    max-height: min(88vh, 760px);
+    overflow-y: auto;
+    padding: 10px;
+    background: #fffefa;
+    color: var(--text-color);
+    border: 1px solid var(--aflit-border);
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(27, 39, 28, .2);
+}
+
+#user_container,
+#user_container_login,
+#form_forgot {
+    gap: 10px;
+    padding: 24px;
+}
+
+#user_container h1,
+#user_container_login h1,
+#form_forgot h1 {
+    margin: 4px 0 12px;
+    color: var(--secondary-color);
+    font-size: 23px;
+    line-height: 1.3;
+}
+
+#user_container label,
+#user_container_login label,
+#form_forgot label {
+    color: #4d5b4e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#user_container input,
+#user_container_login input,
+#form_forgot input,
+.newsales input,
+.cashpayout input,
+.mpesapayout input {
+    width: 100%;
+    margin: 0;
+    padding: 12px 13px;
+    background: #fff;
+    color: var(--text-color);
+    border: 1px solid #dfe1d8;
+    border-radius: 9px;
+}
+
+#user_container input[type="submit"],
+#user_container_login input[type="submit"],
+#form_forgot input[type="submit"],
+.addstocksection input[type="submit"],
+.newsales input[type="submit"] {
+    margin-top: 8px;
+    padding: 13px 16px;
+    background: var(--primary-color);
+    color: #fff;
+    border: 1px solid var(--primary-color);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.usersection a {
+    color: #52753b;
+    font-weight: 600;
+}
+
+.addstocksection,
+.newsales,
+.payment {
+    border: 1px solid var(--aflit-border);
+    box-shadow: 0 24px 70px rgba(27, 39, 28, .2);
+}
+
+.addstocksection,
+.newsales {
+    background: #fffefa;
+    color: var(--text-color);
+    border-radius: 15px;
+}
+
+.addstocksection h1,
+.newsales h1,
+.addstocksection label,
+.newsales label,
+.newsales p {
+    color: var(--secondary-color);
+}
+
+.addstocksection input,
+.newsales input {
+    background: #fff;
+    color: var(--text-color);
+    border: 1px solid #dfe1d8;
+}
+
+.addstocksection .cancel {
+    background: #edf3e7;
+    color: #405b36;
+}
+
+.catalogue input,
+.catalogue select,
+.catalogue button {
+    font-weight: 500;
+    text-transform: none;
+}
+
+.catalogue button {
+    padding: 12px 15px;
+    background: var(--primary-color);
+    color: #fff;
+}
+
+#purchase-form,
+#shop-profile-form,
+#report-preferences-form {
+    padding: 18px;
+    background: var(--panel-bg-color);
+    border: 1px solid var(--aflit-border);
+    border-radius: 12px;
+}
+
+#sync-status,
+#stock-message,
+#stock-list-message,
+#transaction-message,
+#purchase-message,
+#report-message {
+    color: var(--aflit-muted);
+}
+
+@media (max-width: 966px) {
+    header {
+        position: relative;
+        flex-wrap: wrap;
+    }
+
+    .sidebar {
+        border-right: 1px solid var(--aflit-border);
+        box-shadow: 12px 0 30px rgba(35, 48, 35, .12);
+    }
+
+    .sidebar.active {
+        background: #fffefa;
+    }
+
+    .container {
+        padding: 14px;
+    }
+
+    .sectionDiv {
+        padding: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 12px 14px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .navigation {
+        gap: 7px;
+    }
+
+    .navigation button {
+        padding: 9px 11px;
+    }
+
+    .metrics,
+    .stockcount {
+        flex-direction: column;
+    }
+
+    .metricCard,
+    .minicard {
+        width: 100%;
+    }
+
+    .topnav,
+    .topbar,
+    .selectfromrange {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .buttondiv {
+        flex-wrap: wrap;
+    }
+
+    .buttondiv button {
+        flex: 1 1 auto;
+    }
+
+    .usersection {
+        width: calc(100vw - 24px);
+        max-height: 90vh;
+    }
+
+    #user_container,
+    #user_container_login,
+    #form_forgot {
+        padding: 16px;
+    }
+
+    .addstocksection,
+    .newsales {
+        width: calc(100vw - 24px);
+        max-height: 88vh;
+        height: auto;
+        padding: 18px;
+        overflow-y: auto;
+    }
+
+    #aside {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
