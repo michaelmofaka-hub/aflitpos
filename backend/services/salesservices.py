@@ -102,13 +102,13 @@ def create_cash_sale(
             if not math.isfinite(unit_price) or unit_price < 0:
                 raise ValueError("Sale prices must be finite and non-negative.")
 
-            stock = cursor.execute(
-                """
+            stock_query = """
                 SELECT name, weight_kg FROM Stock
                 WHERE stock_id = ? AND user_id = ? AND is_active = 1
-                """,
-                (stock_id, user_id),
-            ).fetchone()
+            """
+            if using_postgres():
+                stock_query += " FOR UPDATE"
+            stock = cursor.execute(stock_query, (stock_id, user_id)).fetchone()
             if stock is None:
                 raise ValueError(f"Stock item {stock_id} was not found.")
             if quantity > float(stock[1]):
