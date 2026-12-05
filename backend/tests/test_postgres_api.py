@@ -1,5 +1,8 @@
 import os
+import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -110,6 +113,134 @@ class PostgreSQLApiTests(unittest.TestCase):
         logout = self.client.post("/users/logout/", headers=headers)
         self.assertEqual(logout.status_code, 200)
         self.assertEqual(self.client.get("/api/stocks", headers=headers).status_code, 401)
+
+
+    def test_sqlite_migration_preserves_business_records_and_sequences(self) -> None:
+        from backend.services.users import hash_password
+
+        with tempfile.TemporaryDirectory() as directory:
+            source_path = Path(directory) / "source.db"
+            source = sqlite3.connect(source_path)
+            source.executescript("""
+                CREATE TABLE Users(
+                    user_id INTEGER PRIMARY KEY, name TEXT NOT NULL,
+                    password TEXT NOT NULL, email TEXT NOT NULL UNIQUE
+                );
+                CREATE TABLE Stock(
+                    stock_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+                    name TEXT NOT NULL, weight_kg REAL NOT NULL,
+                    price_ksh REAL NOT NULL, client_id TEXT, is_active INTEGER
+                );
+                CREATE TABLE Sales(
+                    sale_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+                    client_id TEXT NOT NULL, payment_method TEXT NOT NULL,
+                    total_ksh REAL NOT NULL, amount_paid_ksh REAL NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE SaleItems(
+                    sale_item_id INTEGER PRIMARY KEY, sale_id INTEGER NOT NULL,
+                    stock_id INTEGER NOT NULL, name TEXT NOT NULL,
+                    quantity_kg REAL NOT NULL, unit_price_ksh REAL NOT NULL,
+                    line_total_ksh REAL NOT NULL
+                );
+                CREATE TABLE Purchases(
+                    purchase_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+                    client_id TEXT NOT NULL, stock_id INTEGER NOT NULL,
+                    supplier TEXT NOT NULL, quantity_kg REAL NOT NULL,
+                    unit_cost_ksh REAL NOT NULL, total_ksh REAL NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE ShopSettings(
+                    user_id INTEGER PRIMARY KEY, shop_name TEXT NOT NULL,
+                    location TEXT NOT NULL, phone TEXT NOT NULL,
+                    email TEXT NOT NULL, report_group TEXT NOT NULL
+                );
+                CREATE TABLE StockMovements(
+                    movement_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+                    stock_id INTEGER NOT NULL, movement_type TEXT NOT NULL,
+                    quantity_delta REAL NOT NULL, quantity_before REAL NOT NULL,
+                    quantity_after REAL NOT NULL, reference_type TEXT NOT NULL,
+                    reference_id TEXT, notes TEXT NOT NULL, created_at TEXT NOT NULL
+                );
+            """)
+            source.execute(
+                "INSERT INTO Users VALUES (?, ?, ?, ?)",
+                (7, "Migrated Owner", hash_password("migrated-password-123"), "migrated@example.com"),
+            )
+            source.execute(
+                "INSERT INTO Stock VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (12, 7, "Maize", 8.5, 45, "legacy-stock-12", 1),
+            )
+            source.execute(
+                "INSERT INTO Sales VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (21, 7, "legacy-sale-21", "Cash", 90, 100, "2026-12-05 09:00:00"),
+            )
+            source.execute(
+                "INSERT INTO SaleItems VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (31, 21, 12, "Maize", 2, 45, 90),
+            )
+            source.execute(
+                "INSERT INTO Purchases VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (41, 7, "legacy-purchase-41", 12, "Farm", 3, 30, 90, "2026-12-05 08:00:00"),
+            )
+            source.execute(
+                "INSERT INTO ShopSettings VALUES (?, ?, ?, ?, ?, ?)",
+                (7, "Legacy Shop", "Nairobi", "", "", "week"),
+            )
+            source.execute(
+                "INSERT INTO StockMovements VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (51, 7, 12, "opening_balance", 8.5, 0, 8.5, "migration", None, "Opening", "2026-12-05 07:00:00"),
+            )
+            source.commit()
+            source.close()
+
+            # Import after DATABASE_URL has been patched to the test PostgreSQL DB.
+            from backend.migrate_sqlite_to_postgres import migrate
+
+            copied = migrate(source_path)
+            self.assertEqual(copied["Users"], 1)
+            self.assertEqual(copied["Stock"], 1)
+            self.assertEqual(copied["Sales"], 1)
+            self.assertEqual(copied["SaleItems"], 1)
+            self.assertEqual(copied["Purchases"], 1)
+            self.assertEqual(copied["StockMovements"], 1)
+
+            login = self.client.post(
+                "/users/login/",
+                json={
+                    "email": "migrated@example.com",
+                    "password": "migrated-password-123",
+                },
+            )
+            self.assertEqual(login.status_code, 200, login.text)
+            headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+            stocks = self.client.get("/api/stocks", headers=headers)
+            self.assertEqual(stocks.status_code, 200, stocks.text)
+            self.assertEqual(stocks.json()[0]["stock_id"], 12)
+            self.assertAlmostEqual(stocks.json()[0]["value"], 8.5)
+
+            sales = self.client.get("/api/sales", headers=headers)
+            self.assertEqual(sales.status_code, 200, sales.text)
+            self.assertEqual(sales.json()[0]["sale_id"], 21)
+            self.assertEqual(sales.json()[0]["items"][0]["name"], "Maize")
+
+            purchases = self.client.get("/api/purchases", headers=headers)
+            self.assertEqual(purchases.status_code, 200, purchases.text)
+            self.assertEqual(purchases.json()[0]["purchase_id"], 41)
+
+            settings = self.client.get("/api/settings", headers=headers)
+            self.assertEqual(settings.status_code, 200, settings.text)
+            self.assertEqual(settings.json()["shop_name"], "Legacy Shop")
+
+            # Explicit IDs were preserved and PostgreSQL sequences continue above them.
+            new_stock = self.client.post(
+                "/api/stocks",
+                headers=headers,
+                json={"client_id": "after-migration", "name": "Sugar", "value": 1, "price": 10},
+            )
+            self.assertEqual(new_stock.status_code, 201, new_stock.text)
+            self.assertGreater(new_stock.json()["stock_id"], 12)
 
 
 if __name__ == "__main__":
