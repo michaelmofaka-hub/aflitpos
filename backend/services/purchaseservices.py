@@ -2,10 +2,10 @@ import math
 from typing import Any
 
 try:
-    from ..database import database_client
+    from ..database import database_client, using_postgres
     from .businessschema import ensure_business_schema
 except ImportError:
-    from database import database_client
+    from database import database_client, using_postgres
     from services.businessschema import ensure_business_schema
 
 
@@ -53,11 +53,14 @@ def create_purchase(
                 )
             return saved
 
-        before_row = cursor.execute(
-            """
+        stock_query = """
             SELECT weight_kg FROM Stock
             WHERE stock_id = ? AND user_id = ? AND is_active = 1
-            """,
+        """
+        if using_postgres():
+            stock_query += " FOR UPDATE"
+        before_row = cursor.execute(
+            stock_query,
             (stock_id, user_id),
         ).fetchone()
         if before_row is None:
