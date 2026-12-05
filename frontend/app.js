@@ -89,6 +89,13 @@ const accountButton = document.getElementById('account');
 function setAuthVisible(visible) {
     userSection.style.display = visible ? 'flex' : 'none';
     document.body.classList.toggle('auth-open', visible);
+
+    // Lock pointer interaction on the application while keeping the auth
+    // panel and every control inside it fully interactive.
+    document.body.style.pointerEvents = visible ? 'none' : '';
+    userSection.style.pointerEvents = visible ? 'auto' : '';
+    userSection.setAttribute('aria-modal', visible ? 'true' : 'false');
+    userSection.setAttribute('role', 'dialog');
 }
 
 function showLogin() {
