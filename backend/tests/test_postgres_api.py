@@ -35,6 +35,11 @@ class PostgreSQLApiTests(unittest.TestCase):
         self.database_patch.stop()
         self.connection.close()
 
+    def test_database_health_reports_postgresql(self) -> None:
+        response = self.client.get("/health/database")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {"status": "ok", "database": "postgresql"})
+
     def test_auth_stock_sales_purchases_and_reports_on_postgres(self) -> None:
         created = self.client.post(
             "/users/add/",
