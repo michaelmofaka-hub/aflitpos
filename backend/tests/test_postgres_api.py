@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -104,9 +105,28 @@ class PostgreSQLApiTests(unittest.TestCase):
         )
         self.assertEqual(purchase.status_code, 201, purchase.text)
 
+        # Concurrent purchases must not overwrite each other's quantity update.
+        from backend.services.purchaseservices import create_purchase
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            purchases = [
+                executor.submit(
+                    create_purchase,
+                    user_id=login.json()["user_id"],
+                    client_id=f"pg-concurrent-purchase-{index}",
+                    stock_id=stock_id,
+                    supplier="Concurrent Supplier",
+                    quantity=1,
+                    unit_cost=10,
+                )
+                for index in range(2)
+            ]
+            concurrent_results = [future.result(timeout=15) for future in purchases]
+        self.assertEqual(len(concurrent_results), 2)
+
         current_stock = self.client.get("/api/stocks", headers=headers)
         self.assertEqual(current_stock.status_code, 200, current_stock.text)
-        self.assertAlmostEqual(current_stock.json()[0]["value"], 9.0)
+        self.assertAlmostEqual(current_stock.json()[0]["value"], 11.0)
 
         report = self.client.get("/api/reports", headers=headers)
         self.assertEqual(report.status_code, 200, report.text)
