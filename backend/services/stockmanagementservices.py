@@ -113,7 +113,7 @@ def get_stock_by_user(user_id: int) -> list[dict[str, Any]]:
             """
             SELECT stock_id, name, weight_kg, price_ksh
             FROM Stock WHERE user_id = ? AND is_active = 1
-            ORDER BY name COLLATE NOCASE, stock_id
+            ORDER BY LOWER(name), stock_id
             """,
             (user_id,),
         ).fetchall()
