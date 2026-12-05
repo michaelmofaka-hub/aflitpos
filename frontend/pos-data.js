@@ -258,7 +258,7 @@ function renderNotifications() {
 
     unavailable.forEach(stock => {
         const card = document.createElement('article');
-        card.className = 'notification-item notification-alert';
+        card.className = 'notification-entry notification-alert';
         const heading = document.createElement('h3');
         heading.textContent = 'Stock unavailable';
         const message = document.createElement('p');
@@ -271,7 +271,7 @@ function renderNotifications() {
 
     sales.slice(0, 8).forEach(sale => {
         const card = document.createElement('article');
-        card.className = 'notification-item notification-activity';
+        card.className = 'notification-entry notification-activity';
         const heading = document.createElement('h3');
         heading.textContent = 'Sale recorded';
         const message = document.createElement('p');
