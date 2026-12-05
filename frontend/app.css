@@ -1305,7 +1305,7 @@ body.auth-open header {
     display: none;
 }
 
-#notifications.sectionDiv {
+#notification-center.sectionDiv {
     max-width: 100%;
 }
 
