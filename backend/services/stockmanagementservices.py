@@ -2,10 +2,10 @@ import math
 from typing import Any
 
 try:
-    from ..database import database_client
+    from ..database import database_client, using_postgres
     from .businessschema import ensure_business_schema
 except ImportError:
-    from database import database_client
+    from database import database_client, using_postgres
     from services.businessschema import ensure_business_schema
 
 
@@ -26,13 +26,13 @@ def update_stock(
     with database_client() as client:
         cursor = client.cursor()
         ensure_business_schema(cursor)
-        previous = cursor.execute(
-            """
+        stock_query = """
             SELECT weight_kg FROM Stock
             WHERE stock_id = ? AND user_id = ? AND is_active = 1
-            """,
-            (stock_id, user_id),
-        ).fetchone()
+        """
+        if using_postgres():
+            stock_query += " FOR UPDATE"
+        previous = cursor.execute(stock_query, (stock_id, user_id)).fetchone()
         if previous is None:
             raise LookupError("Stock item was not found.")
         quantity_before = float(previous[0])
@@ -77,13 +77,13 @@ def delete_stock(*, user_id: int, stock_id: int) -> None:
         ensure_business_schema(cursor)
         # Archive rather than physically delete so existing sale and purchase
         # foreign keys and the full audit trail remain intact.
-        current = cursor.execute(
-            """
+        stock_query = """
             SELECT weight_kg FROM Stock
             WHERE stock_id = ? AND user_id = ? AND is_active = 1
-            """,
-            (stock_id, user_id),
-        ).fetchone()
+        """
+        if using_postgres():
+            stock_query += " FOR UPDATE"
+        current = cursor.execute(stock_query, (stock_id, user_id)).fetchone()
         if current is None:
             raise LookupError("Stock item was not found.")
         quantity = float(current[0])
