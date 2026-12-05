@@ -3,10 +3,10 @@ import sqlite3
 from typing import Any
 
 try:
-    from ..database import database_client
+    from ..database import database_client, using_postgres
     from .businessschema import ensure_business_schema
 except ImportError:
-    from database import database_client
+    from database import database_client, using_postgres
     from services.businessschema import ensure_business_schema
 
 
@@ -186,10 +186,10 @@ def list_sales(
         query = "SELECT sale_id FROM Sales WHERE user_id = ?"
         parameters: list[Any] = [user_id]
         if start_date:
-            query += " AND substr(created_at, 1, 10) >= ?"
+            query += " AND created_at::date >= ?::date" if using_postgres() else " AND substr(created_at, 1, 10) >= ?"
             parameters.append(start_date)
         if end_date:
-            query += " AND substr(created_at, 1, 10) <= ?"
+            query += " AND created_at::date <= ?::date" if using_postgres() else " AND substr(created_at, 1, 10) <= ?"
             parameters.append(end_date)
         query += " ORDER BY created_at DESC, sale_id DESC LIMIT ?"
         parameters.append(limit)
