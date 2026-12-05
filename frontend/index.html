@@ -20,8 +20,9 @@
                 
             </ul>
             <button id="menu"><i class="fas fa-bars"></i></button>
-            <button id="notifications">
-                    <i class="fas fa-bell"></i> 
+            <button id="notifications" type="button" aria-label="Open notifications" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span id="notification-count" class="notification-count" hidden>0</span>
             </button>
             
             <button id="account" type="button">sign in</button>
@@ -89,6 +90,7 @@
             <li class="sidebar-content " data-target="#stock">stock</li>
             <li class="sidebar-content " data-target="#reciepts">reciepts</li>
             <li class="sidebar-content " data-target="#reports">reports</li>
+            <li class="sidebar-content" data-target="#notifications">notifications</li>
             <li class="sidebar-content " data-target="#settings">settings</li>
         </ul>
     </aside>
@@ -421,6 +423,22 @@
                         </table>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div id="notifications" class="sectionDiv">
+            <div class="topdiv">
+                <h1>notifications</h1>
+                <span>important stock alerts and recent business activity</span>
+            </div>
+            <div class="notification-summary" id="notification-summary">
+                <div>
+                    <span class="notification-summary-label">stock alerts</span>
+                    <strong id="notification-alert-total">0</strong>
+                </div>
+                <p id="notification-summary-message">Sign in to view your business notifications.</p>
+            </div>
+            <div class="notification-list" id="notification-list" aria-live="polite">
+                <p class="notification-empty">Sign in to load notifications.</p>
             </div>
         </div>
         <div id="settings" class="sectionDiv">
