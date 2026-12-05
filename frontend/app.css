@@ -1432,20 +1432,28 @@ body.auth-open header {
 }
 
 
-/* Aflit POS — aubergine contrast and a more editorial activity stream. */
+/* Aflit POS — distinctive aubergine identity and flexible application shell. */
 :root {
     --aflit-accent: #70435f;
     --aflit-accent-dark: #563249;
     --aflit-accent-soft: #f1e8ef;
-    --bg-color: #f4f0f3;
+    --bg-color: #f2edf1;
     --panel-bg-color: #fffdfb;
-    --aflit-border: #e6dce4;
-    --aflit-soft-green: #edf3e7;
+    --text-color: #29232a;
+    --aflit-border: #e2d6df;
+    --aflit-muted: #716773;
 }
 
+/* Apply the new palette to the actual page surfaces, not just accent controls. */
 html,
 body {
-    background: var(--bg-color);
+    min-height: 100%;
+    background: #f2edf1;
+    color: #29232a;
+}
+
+body {
+    background: #f2edf1;
 }
 
 header {
@@ -1453,30 +1461,62 @@ header {
     flex-flow: row wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 12px 24px;
     width: 100%;
+    min-width: 0;
+    background: #fffdfb;
+    border-bottom: 1px solid #e2d6df;
+    box-shadow: 0 5px 20px rgba(57, 37, 53, .055);
+}
+
+header .logo {
+    flex: 0 0 auto;
+    color: #563249;
 }
 
 header .navigation {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 520px;
     flex-flow: row wrap;
     align-items: center;
     justify-content: flex-end;
+    gap: 10px;
+    width: auto;
     min-width: 0;
 }
 
 header .navigation ul {
     display: flex;
+    flex: 1 1 260px;
     flex-flow: row wrap;
     align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    width: auto;
+    min-width: 0;
+}
+
+header .navigation ul li {
+    margin-left: 0;
+    color: #563249;
+    cursor: pointer;
 }
 
 header .navigation > button {
     flex: 0 0 auto;
 }
 
-header .logo {
-    flex: 0 0 auto;
+header button,
+.navigation button,
+.topnav button,
+.buttondiv button,
+.buttonsection button,
+.category button,
+.catalogue button {
+    background: #70435f;
+    color: #fff;
+    border: 1px solid #70435f;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 
 header button:hover,
@@ -1486,8 +1526,82 @@ header button:hover,
 .buttonsection button:hover,
 .category button:hover,
 .catalogue button:hover {
-    background: var(--aflit-accent-dark);
-    border-color: var(--aflit-accent-dark);
+    background: #563249;
+    border-color: #563249;
+}
+
+.main {
+    background: #f2edf1;
+}
+
+.sidebar {
+    background: #fffdfb;
+    color: #29232a;
+    border: 1px solid #e2d6df;
+    box-shadow: 6px 0 22px rgba(57, 37, 53, .035);
+}
+
+.sidebar ul li {
+    color: #514653;
+    cursor: pointer;
+}
+
+.sidebar ul li:hover,
+.sidebar-content.active {
+    background: #f1e8ef;
+    color: #563249;
+}
+
+.container,
+.sectionDiv {
+    color: #29232a;
+}
+
+.metricCard,
+.minicard,
+.transactionrecord,
+.transactiondetails,
+.refundsummary,
+.profile,
+.flexdiv,
+.vendorscontainer {
+    color: #29232a;
+    background: #fffdfb;
+    border: 1px solid #e2d6df;
+    box-shadow: 0 7px 22px rgba(57, 37, 53, .045);
+}
+
+.metricCard p,
+.metricCard span,
+.minicard p,
+.minicard span {
+    color: #29232a;
+}
+
+.search-bar,
+.searchsection,
+.recents,
+.payment,
+.subtotal,
+.status {
+    color: #29232a;
+}
+
+.search-bar,
+.searchsection {
+    background: #fffdfb;
+    border: 1px solid #e2d6df;
+}
+
+input,
+select,
+textarea {
+    color: #29232a;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #8b818a;
 }
 
 button:focus-visible,
@@ -1495,27 +1609,84 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible {
-    outline-color: rgba(112, 67, 95, .28);
+    outline: 3px solid rgba(112, 67, 95, .25);
+    outline-offset: 2px;
 }
 
-.sidebar ul li:hover,
-.sidebar-content.active {
-    background: var(--aflit-accent-soft);
-    color: var(--aflit-accent-dark);
+#notifications {
+    position: relative;
+}
+
+#notifications:hover,
+#notifications:focus-visible {
+    background: #563249;
+    border-color: #563249;
+    color: #fff;
+}
+
+.notification-count {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border: 2px solid #fffdfb;
+    border-radius: 999px;
+    background: #70435f;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.notification-count[hidden] {
+    display: none;
+}
+
+#notification-center.sectionDiv {
+    max-width: 100%;
 }
 
 .notification-summary {
-    border-color: #d9c5d4;
-    border-left-color: var(--aflit-accent);
-    background: linear-gradient(115deg, #eee3ec 0%, #f8f3f6 52%, #fffdfb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 16px 0 20px;
+    padding: 20px 22px;
+    border: 1px solid #ddcbd8;
+    border-left: 5px solid #70435f;
+    border-radius: 4px 16px 16px 4px;
+    background: linear-gradient(115deg, #eadde7 0%, #f6f0f4 58%, #fffdfb 100%);
+}
+
+.notification-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .notification-summary-label {
     color: #73536b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
 .notification-summary strong {
-    color: var(--aflit-accent-dark);
+    color: #563249;
+    font-size: 30px;
+    line-height: 1.1;
+}
+
+.notification-summary p {
+    margin: 0;
+    color: #716773;
 }
 
 .notification-list {
@@ -1548,21 +1719,21 @@ textarea:focus-visible,
     left: -34px;
     width: 12px;
     height: 12px;
-    border: 3px solid var(--bg-color);
+    border: 3px solid #f2edf1;
     border-radius: 50%;
     background: #668b3b;
     box-shadow: 0 0 0 1px #c9d5c0;
 }
 
 .notification-entry.notification-alert::before {
-    background: var(--aflit-accent);
+    background: #70435f;
     box-shadow: 0 0 0 1px #c9aebe;
 }
 
 .notification-entry h3 {
     grid-column: 1;
     margin: 0;
-    color: var(--secondary-color);
+    color: #563249;
     font-size: 15px;
     font-weight: 700;
 }
@@ -1570,7 +1741,7 @@ textarea:focus-visible,
 .notification-entry p {
     grid-column: 1;
     margin: 0;
-    color: #596257;
+    color: #625965;
     line-height: 1.5;
 }
 
@@ -1579,7 +1750,6 @@ textarea:focus-visible,
     grid-row: 1 / span 2;
     justify-self: end;
     padding: 3px 0;
-    border-radius: 0;
     background: transparent;
     color: #81727e;
     font-size: 11px;
@@ -1588,29 +1758,41 @@ textarea:focus-visible,
 }
 
 .notification-entry.notification-alert > span {
-    color: var(--aflit-accent-dark);
+    color: #563249;
 }
 
 .notification-empty {
+    margin: 0;
+    padding: 24px 0;
     border: 0;
-    border-radius: 0;
     background: transparent;
+    color: #716773;
     text-align: left;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 966px) {
     header {
-        align-items: flex-start;
+        align-items: center;
         gap: 10px;
     }
 
     header .navigation {
+        flex: 1 1 100%;
         justify-content: flex-start;
-        width: 100%;
     }
 
     header .navigation ul {
         flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    .notification-summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        padding: 17px;
     }
 
     .notification-entry {
@@ -1623,5 +1805,17 @@ textarea:focus-visible,
         grid-row: auto;
         justify-self: start;
         text-align: left;
+    }
+
+    .usersection {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification-entry,
+    .notification-count {
+        transition: none;
     }
 }
