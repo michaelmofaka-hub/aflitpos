@@ -1,5 +1,10 @@
 import sqlite3
 
+try:
+    from ..database import using_postgres
+except ImportError:
+    from database import using_postgres
+
 
 def _ensure_postgres_business_schema(cursor) -> None:
     """Create the business tables using PostgreSQL-native identity columns."""
@@ -119,6 +124,10 @@ def _ensure_postgres_business_schema(cursor) -> None:
 
 
 def ensure_business_schema(cursor: sqlite3.Cursor) -> None:
+    if using_postgres():
+        _ensure_postgres_business_schema(cursor)
+        return
+
     stock_schema = cursor.execute(
         "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'Stock'"
     ).fetchone()
