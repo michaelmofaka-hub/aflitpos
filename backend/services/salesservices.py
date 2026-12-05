@@ -71,7 +71,25 @@ def create_cash_sale(
             (user_id, client_id),
         ).fetchone()
         if existing:
-            return _sale_details(cursor, int(existing[0]))
+            saved = _sale_details(cursor, int(existing[0]))
+            requested_items = [
+                (int(item["stock_id"]), round(float(item["quantity"]), 8),
+                 round(float(item["unit_price"]), 8))
+                for item in items
+            ]
+            saved_items = [
+                (int(item["stock_id"]), round(float(item["quantity"]), 8),
+                 round(float(item["unit_price"]), 8))
+                for item in saved["items"]
+            ]
+            if requested_items != saved_items or not math.isclose(
+                float(saved["amount_paid"]), amount_paid, rel_tol=0, abs_tol=0.005
+            ):
+                raise ValueError(
+                    "This client_id was already used for a different sale. "
+                    "Use a new client_id for a new transaction."
+                )
+            return saved
 
         sale_lines: list[tuple[int, str, float, float, float]] = []
         total = 0.0
