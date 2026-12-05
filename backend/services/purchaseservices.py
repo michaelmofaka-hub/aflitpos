@@ -39,7 +39,19 @@ def create_purchase(
             (user_id, client_id),
         ).fetchone()
         if existing:
-            return _purchase_record(existing)
+            saved = _purchase_record(existing)
+            same_request = (
+                int(saved["stock_id"]) == int(stock_id)
+                and saved["supplier"] == supplier.strip()
+                and math.isclose(float(saved["quantity"]), quantity, rel_tol=0, abs_tol=1e-8)
+                and math.isclose(float(saved["unit_cost"]), unit_cost, rel_tol=0, abs_tol=1e-8)
+            )
+            if not same_request:
+                raise ValueError(
+                    "This client_id was already used for a different purchase. "
+                    "Use a new client_id for a new transaction."
+                )
+            return saved
 
         before_row = cursor.execute(
             """
